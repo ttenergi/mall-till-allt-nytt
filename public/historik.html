@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARKGATAN - Temperaturhistorik</title>
+    <script src="chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(30, 30, 50, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header h1 {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .card {
+            background: rgba(30, 30, 50, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        select, input {
+            padding: 10px 15px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #60a5fa;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(96, 165, 250, 0.4);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.8);
+            font-size: 18px;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ef4444;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            margin-top: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .temp-value {
+            font-weight: bold;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .table-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .timestamp {
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .data-count {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+
+        .export-btn:hover {
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+            }
+            .filter-group {
+                width: 100%;
+            }
+            select, input, button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 Temperaturhistorik</h1>
+            <a href="index.html" class="back-link">← Tillbaka till Dashboard</a>
+        </div>
+
+        <div class="card">
+            <h2>Filter</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Sensor</label>
+                    <select id="sensor-select">
+                        <option value="">Alla sensorer</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Tidsperiod</label>
+                    <select id="days-select">
+                        <option value="1">Senaste 24 timmar</option>
+                        <option value="3">Senaste 3 dagar</option>
+                        <option value="7" selected>Senaste 7 dagar</option>
+                        <option value="14">Senaste 14 dagar</option>
+                        <option value="30">Senaste 30 dagar</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button onclick="fetchData()">Uppdatera</button>
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button class="export-btn" onclick="exportCSV()">Exportera CSV</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">
+            Laddar data...
+        </div>
+
+        <div id="error" style="display: none;" class="error"></div>
+
+        <div id="content" style="display: none;">
+            <div class="card">
+                <h2>Statistik <span class="data-count" id="data-count">0 mätpunkter</span></h2>
+                <div class="stats" id="stats-container">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Diagram</h2>
+                <div class="chart-container">
+                    <canvas id="tempChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>All data</h2>
+                <div class="table-container">
+                    <table id="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tidpunkt</th>
+                                <th>Sensor</th>
+                                <th>Temperatur</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="timestamp" id="timestamp"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Kolla om användaren är inloggad
+        if (sessionStorage.getItem('parkgatan_authenticated') !== 'true') {
+            window.location.href = '/login.html';
+        }
+
+        let currentData = [];
+        let tempChart = null;
+
+        const sensorNames = {
+            'Svalkyla_temperatur': 'Svalkyla',
+            'Sval_BLU_temperatur': 'Sval BLU',
+            'VP_framledning': 'VP Framledning',
+            'VP_retur': 'VP Retur',
+            'VP_varmvatten': 'VP Varmvatten',
+            'Spott_temp_100': 'Spott Temp 100',
+            'Spott_temp_101': 'Spott Temp 101',
+            'Spott_temp_102': 'Spott Temp 102',
+            'Spott_temp_103': 'Spott Temp 103',
+            'Spott_temp_104': 'Spott Temp 104'
+        };
+
+        const sensorColors = {
+            'Svalkyla_temperatur': '#3b82f6',
+            'Sval_BLU_temperatur': '#06b6d4',
+            'VP_framledning': '#ef4444',
+            'VP_retur': '#f97316',
+            'VP_varmvatten': '#eab308',
+            'Spott_temp_100': '#22c55e',
+            'Spott_temp_101': '#10b981',
+            'Spott_temp_102': '#14b8a6',
+            'Spott_temp_103': '#8b5cf6',
+            'Spott_temp_104': '#a855f7'
+        };
+
+        async function fetchData() {
+            const days = document.getElementById('days-select').value;
+            const sensor = document.getElementById('sensor-select').value;
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('content').style.display = 'none';
+            hideError();
+
+            try {
+                let url = `/api/temperature-history?days=${days}`;
+                if (sensor) {
+                    url += `&sensor=${encodeURIComponent(sensor)}`;
+                }
+
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('Kunde inte hämta data');
+                }
+
+                const result = await response.json();
+                currentData = result.data;
+
+                // Uppdatera sensor-dropdown
+                updateSensorDropdown(result.sensors);
+
+                // Visa statistik
+                displayStats(result.data);
+
+                // Visa diagram
+                displayChart(result.data, sensor);
+
+                // Visa tabell
+                displayTable(result.data);
+
+                document.getElementById('data-count').textContent = `${result.count} mätpunkter`;
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Kunde inte hämta data: ' + error.message);
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function updateSensorDropdown(sensors) {
+            const select = document.getElementById('sensor-select');
+            const currentValue = select.value;
+
+            // Behåll första alternativet
+            select.innerHTML = '<option value="">Alla sensorer</option>';
+
+            sensors.forEach(sensor => {
+                const option = document.createElement('option');
+                option.value = sensor;
+                option.textContent = sensorNames[sensor] || sensor;
+                select.appendChild(option);
+            });
+
+            // Återställ valt värde
+            if (currentValue) {
+                select.value = currentValue;
+            }
+        }
+
+        function displayStats(data) {
+            const container = document.getElementById('stats-container');
+
+            if (data.length === 0) {
+                container.innerHTML = '<p style="color: rgba(255,255,255,0.6);">Ingen data tillgänglig</p>';
+                return;
+            }
+
+            // Gruppera per sensor
+            const sensorData = {};
+            data.forEach(row => {
+                if (!sensorData[row.sensor_name]) {
+                    sensorData[row.sensor_name] = [];
+                }
+                sensorData[row.sensor_name].push(parseFloat(row.avg_temperature));
+            });
+
+            let html = '';
+            for (const [sensor, temps] of Object.entries(sensorData)) {
+                const min = Math.min(...temps).toFixed(1);
+                const max = Math.max(...temps).toFixed(1);
+                const avg = (temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1);
+
+                html += `
+                    <div class="stat-box">
+                        <div class="stat-value">${avg}°C</div>
+                        <div class="stat-label">${sensorNames[sensor] || sensor}</div>
+                        <div class="stat-label">Min: ${min}° / Max: ${max}°</div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function displayChart(data, selectedSensor) {
+            const ctx = document.getElementById('tempChart').getContext('2d');
+
+            // Förstör befintligt diagram
+            if (tempChart) {
+                tempChart.destroy();
+            }
+
+            if (data.length === 0) {
+                return;
+            }
+
+            // Gruppera data per sensor och tidpunkt
+            const sensorData = {};
+            const allHours = new Set();
+
+            data.forEach(row => {
+                const hour = new Date(row.hour).toISOString();
+                allHours.add(hour);
+
+                if (!sensorData[row.sensor_name]) {
+                    sensorData[row.sensor_name] = {};
+                }
+                sensorData[row.sensor_name][hour] = parseFloat(row.avg_temperature);
+            });
+
+            // Sortera tidpunkter
+            const sortedHours = Array.from(allHours).sort();
+
+            // Skapa labels (formaterade datum)
+            const labels = sortedHours.map(h => {
+                const d = new Date(h);
+                return d.toLocaleString('sv-SE', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            });
+
+            // Skapa datasets
+            const datasets = [];
+            for (const [sensor, hourData] of Object.entries(sensorData)) {
+                const values = sortedHours.map(h => hourData[h] || null);
+
+                datasets.push({
+                    label: sensorNames[sensor] || sensor,
+                    data: values,
+                    borderColor: sensorColors[sensor] || '#666',
+                    backgroundColor: (sensorColors[sensor] || '#666') + '20',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false,
+                    pointRadius: sortedHours.length > 100 ? 0 : 3
+                });
+            }
+
+            tempChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: 'rgba(255,255,255,0.8)'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(30, 30, 50, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: 'rgba(255,255,255,0.8)',
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y?.toFixed(1) || '-'}°C`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Temperatur (°C)',
+                                color: 'rgba(255,255,255,0.7)'
+                            },
+                            ticks: {
+                                color: 'rgba(255,255,255,0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxTicksLimit: 12,
+                                color: 'rgba(255,255,255,0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayTable(data) {
+            const tbody = document.querySelector('#data-table tbody');
+            tbody.innerHTML = '';
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                const date = new Date(row.hour);
+
+                tr.innerHTML = `
+                    <td>${date.toLocaleString('sv-SE')}</td>
+                    <td>${sensorNames[row.sensor_name] || row.sensor_name}</td>
+                    <td><span class="temp-value">${parseFloat(row.avg_temperature).toFixed(1)}°C</span></td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('timestamp').textContent =
+                'Uppdaterad: ' + new Date().toLocaleString('sv-SE');
+        }
+
+        function exportCSV() {
+            if (currentData.length === 0) {
+                alert('Ingen data att exportera');
+                return;
+            }
+
+            let csv = 'Tidpunkt,Sensor,Temperatur\n';
+
+            currentData.forEach(row => {
+                const date = new Date(row.hour).toLocaleString('sv-SE');
+                const sensor = sensorNames[row.sensor_name] || row.sensor_name;
+                const temp = parseFloat(row.avg_temperature).toFixed(1);
+                csv += `"${date}","${sensor}",${temp}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `parkgatan_temperatur_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        // Ladda data direkt
+        fetchData();
+    </script>
+</body>
+</html>

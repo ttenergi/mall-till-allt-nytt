@@ -1,0 +1,190 @@
+# =============================================================================
+# TTIOT Device Configuration Template
+# =============================================================================
+
+organization:
+  name: "Mitt Projekt"
+  location: "Adress här"
+  influx_org: "mitt-projekt"
+  timezone: "Europe/Stockholm"
+
+# =============================================================================
+# Device definitions - Lägg till dina enheter här
+# =============================================================================
+devices:
+  # ---------------------------------------------------------------------------
+  # TEMPERATURSENSORER - Exempel
+  # ---------------------------------------------------------------------------
+  - id: "temp_sensor_1"
+    name: "Temperatur Sensor 1"
+    description: "H&T WiFi sensor - Temperatur och luftfuktighet"
+    type: "environmental_sensor"
+    location: "Rum 1"
+    status: "active"
+
+    influx:
+      bucket: "temp-effekt"
+      measurement: "climate_data"
+      tags:
+        device: "temp_sensor_1"
+        location: "rum1"
+        type: "temperature_humidity"
+
+    components:
+      sensor:
+        device_id: "DEVICE_ID_HÄR"
+        model: "SNSN-0013A"
+        type: "shelly_ht"
+        battery_powered: true
+        field_name: "Rum1_temperatur"
+
+  # ---------------------------------------------------------------------------
+  # 1PM MED EXTERNA TEMPERATURSENSORER - Exempel
+  # ---------------------------------------------------------------------------
+  - id: "multi_temp"
+    name: "Multi Temp Sensor"
+    description: "1PM Plus med externa temperatursensorer"
+    type: "environmental_sensor"
+    location: "Teknikrum"
+    status: "active"
+
+    influx:
+      bucket: "temp-effekt"
+      measurement: "temperature"
+      tags:
+        device: "multi_temp"
+        location: "teknikrum"
+        type: "multi_temp"
+
+    components:
+      controller:
+        device_id: "DEVICE_ID_HÄR"
+        device_name: "Multi Temp Sensor"
+        ip_address: "192.168.1.100"
+        mqtt_enabled: false
+
+      sensors:
+        - sensor_id: "100"
+          name: "Temp_sensor_1"
+          description: "Temperatur sensor 1"
+          type: "temperature"
+          unit: "°C"
+
+        - sensor_id: "101"
+          name: "Temp_sensor_2"
+          description: "Temperatur sensor 2"
+          type: "temperature"
+          unit: "°C"
+
+  # ---------------------------------------------------------------------------
+  # RELÄER OCH STYRENHETER - Exempel
+  # ---------------------------------------------------------------------------
+  - id: "relay_1"
+    name: "Relä 1"
+    description: "1PM Mini - Reläkontroll"
+    type: "relay_controller"
+    location: "Teknikrum"
+    status: "active"
+
+    influx:
+      bucket: "temp-effekt"
+      measurement: "relay_data"
+      tags:
+        device: "relay_1"
+        location: "teknikrum"
+        type: "relay"
+
+    components:
+      relay:
+        device_id: "DEVICE_ID_HÄR"
+        device_name: "Relä 1"
+        ip_address: "192.168.1.101"
+        mqtt_enabled: false
+
+  # ---------------------------------------------------------------------------
+  # PLUG S (Effektmätning) - Exempel
+  # ---------------------------------------------------------------------------
+  - id: "plug_1"
+    name: "Plug 1"
+    description: "Plug S - Strömbrytare med effektmätning"
+    type: "electrical_meter"
+    location: "Kök"
+    status: "active"
+
+    influx:
+      bucket: "temp-effekt"
+      measurement: "power_data"
+      tags:
+        device: "plug_1"
+        location: "kok"
+        type: "plug"
+
+    components:
+      plug:
+        device_id: "DEVICE_ID_HÄR"
+        device_name: "Plug 1"
+        ip_address: "192.168.1.102"
+        mqtt_enabled: false
+
+  # ---------------------------------------------------------------------------
+  # 3EM (3-fas energimätare) - Exempel
+  # ---------------------------------------------------------------------------
+  - id: "energy_meter"
+    name: "Energimätare"
+    description: "3EM - 3-fas energimätare"
+    type: "electrical_meter"
+    location: "Elcentral"
+    status: "active"
+
+    influx:
+      bucket: "temp-effekt"
+      measurement: "energy_meter"
+      tags:
+        device: "energy_meter"
+        location: "elcentral"
+        type: "3em"
+
+    components:
+      meter:
+        device_id: "DEVICE_ID_HÄR"
+        device_name: "Energimätare"
+        mqtt_enabled: false
+
+  # ---------------------------------------------------------------------------
+  # FLOOD SENSOR (Vattenlarm) - Exempel
+  # ---------------------------------------------------------------------------
+  - id: "flood_sensor"
+    name: "Vattenlarm"
+    description: "Flood sensor - Läckagedetektering"
+    type: "environmental_sensor"
+    location: "Källare"
+    status: "active"
+
+    influx:
+      bucket: "temp-effekt"
+      measurement: "flood_data"
+      tags:
+        device: "flood_sensor"
+        location: "kallare"
+        type: "flood"
+
+    components:
+      flood:
+        device_id: "DEVICE_ID_HÄR"
+        device_name: "Vattenlarm"
+        battery_powered: true
+
+# Collection settings
+collection:
+  intervals:
+    heat_pumps: 30000
+    electrical_meters: 30000
+    relay_controllers: 60000
+    environmental: 300000
+    weather: 30000
+  batch_size: 100
+  batch_timeout: 5000
+  retry_attempts: 3
+  retry_delay: 2000
+
+alarms: []

@@ -1,0 +1,25 @@
+version: '3.8'
+
+# This extends the main docker-compose.yml with Cloudflare tunnel
+# Usage: docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: parkgatan-cloudflared
+    restart: unless-stopped
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}  # Set this in .env file
+    volumes:
+      - /home/ttiot/.cloudflared:/home/nonroot/.cloudflared:ro
+      - ./cloudflare-config.yml:/etc/cloudflared/config.yml:ro
+    networks:
+      - parkgatan-network
+    depends_on:
+      - parkgatan-web
+      - parkgatan-app
+
+networks:
+  parkgatan-network:
+    external: true

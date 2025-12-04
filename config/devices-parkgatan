@@ -1,0 +1,13 @@
+# =============================================================================
+# PARKGATAN Enhetslista
+# Kund: Henrik Bjerkelund
+# Adress: Parkgatan 11, 46231 Vänersborg
+# =============================================================================
+# Lägg till enheter här i formatet:
+#
+# enhetsnamn
+# ip xxx.xxx.xxx.xxx (om tillämpligt)
+# device id XXXXX
+# sensorbeskrivning
+# =============================================================================
+

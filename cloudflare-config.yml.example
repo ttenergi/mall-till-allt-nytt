@@ -1,0 +1,12 @@
+# Cloudflare Tunnel Configuration
+# Kopiera till cloudflare-config.yml och fyll i dina värden
+
+tunnel: DIN-TUNNEL-ID-HÄR
+credentials-file: /etc/cloudflared/tunnel-credentials.json
+
+ingress:
+  - hostname: ditt-projekt.ttiot.se
+    service: http://localhost:8080
+  - hostname: grafana-ditt-projekt.ttiot.se
+    service: http://localhost:3001
+  - service: http_status:404

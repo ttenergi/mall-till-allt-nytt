@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment files (contains secrets)
+.env
+
+# Data directories
+data/
+logs/
+exports/
+
+# Cloudflare credentials
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!jest.config.js
+!nodemon.json
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.log
+*.tmp

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARKGATAN - Data Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(30, 30, 50, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header h1 {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .card {
+            background: rgba(30, 30, 50, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        td {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .value {
+            font-weight: bold;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 18px;
+        }
+
+        .unit {
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+            margin-left: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.8);
+            font-size: 18px;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ef4444;
+        }
+
+        .timestamp {
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            table {
+                font-size: 14px;
+            }
+            th, td {
+                padding: 8px;
+            }
+            .value {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 PARKGATAN Data Viewer</h1>
+            <a href="index.html" class="back-link">← Tillbaka till Dashboard</a>
+        </div>
+
+        <div id="loading" class="loading">
+            Laddar data...
+        </div>
+
+        <div id="error" style="display: none;" class="error"></div>
+
+        <div id="temperature-data" style="display: none;" class="card">
+            <h2>🌡️ Temperaturdata</h2>
+            <table id="temp-table">
+                <thead>
+                    <tr>
+                        <th>Enhet</th>
+                        <th>Sensor</th>
+                        <th>Värde</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div class="timestamp" id="temp-timestamp"></div>
+        </div>
+
+        <div id="power-data" style="display: none;" class="card">
+            <h2>⚡ Effektdata</h2>
+            <table id="power-table">
+                <thead>
+                    <tr>
+                        <th>Enhet</th>
+                        <th>Mätning</th>
+                        <th>Värde</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div class="timestamp" id="power-timestamp"></div>
+        </div>
+    </div>
+
+    <script>
+        // Kolla om användaren är inloggad
+        if (sessionStorage.getItem('parkgatan_authenticated') !== 'true') {
+            window.location.href = '/login.html';
+        }
+
+        const deviceNames = {
+            'shelly_plus': 'Shelly Plus - Temp Rigg 3#2',
+            'ht_blu_1': 'HT BLU #1 - Temp Rigg 3#1',
+            'ht_blu_4': 'HT BLU #4 - Temp Rigg #4',
+            'ht_blu_ute': 'HT BLU Ute - Temp Rigg 1',
+            'shelly_plug': 'Shelly Plug - Temp Rigg 3'
+        };
+
+        const sensorNames = {
+            'Sensor_1': 'Framledning fläktkonvektor',
+            'Sensor_2': 'Retur fläktkonvektor',
+            'Sensor_3': 'Omgivande rumstemperatur',
+            'humidity': 'Luftfuktighet'
+        };
+
+        // Device-specific sensor names
+        const deviceSpecificSensorNames = {
+            'ht_blu_1': {
+                'temperature': 'Kontorsdel rumstemperatur'
+            },
+            'ht_blu_4': {
+                'temperature': 'Mot yttervägg rumstemperatur'
+            },
+            'ht_blu_ute': {
+                'temperature': 'Utetemperatur'
+            }
+        };
+
+        const powerFields = {
+            'power': 'Effekt',
+            'current': 'Ström',
+            'energy': 'Total Energi',
+            'output': 'Status'
+        };
+
+        async function fetchData() {
+            try {
+                const [tempResponse, powerResponse] = await Promise.all([
+                    fetch('/api/temperatures'),
+                    fetch('/api/power')
+                ]);
+
+                if (!tempResponse.ok) {
+                    throw new Error('Failed to fetch temperature data');
+                }
+
+                const tempData = await tempResponse.json();
+                const powerData = powerResponse.ok ? await powerResponse.json() : {};
+
+                displayTemperatureData(tempData);
+                displayPowerData(powerData);
+
+                document.getElementById('loading').style.display = 'none';
+                hideError();
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Kunde inte hämta data: ' + error.message);
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayTemperatureData(data) {
+            const tbody = document.querySelector('#temp-table tbody');
+            tbody.innerHTML = '';
+
+            for (const [deviceId, sensors] of Object.entries(data)) {
+                const deviceName = deviceNames[deviceId] || deviceId;
+
+                for (const [sensor, value] of Object.entries(sensors)) {
+                    // Check for device-specific sensor name first
+                    let sensorName;
+                    if (deviceSpecificSensorNames[deviceId] && deviceSpecificSensorNames[deviceId][sensor]) {
+                        sensorName = deviceSpecificSensorNames[deviceId][sensor];
+                    } else {
+                        sensorName = sensorNames[sensor] || sensor;
+                    }
+
+                    const row = tbody.insertRow();
+
+                    row.innerHTML = `
+                        <td>${deviceName}</td>
+                        <td>${sensorName}</td>
+                        <td>
+                            <span class="value">${value.toFixed(2)}</span>
+                            <span class="unit">${sensor === 'humidity' ? '%' : '°C'}</span>
+                        </td>
+                    `;
+                }
+            }
+
+            document.getElementById('temp-timestamp').textContent =
+                'Senast uppdaterad: ' + new Date().toLocaleString('sv-SE');
+            document.getElementById('temperature-data').style.display = 'block';
+        }
+
+        function displayPowerData(data) {
+            const tbody = document.querySelector('#power-table tbody');
+            tbody.innerHTML = '';
+
+            if (Object.keys(data).length === 0) {
+                document.getElementById('power-data').style.display = 'none';
+                return;
+            }
+
+            for (const [deviceId, metrics] of Object.entries(data)) {
+                const deviceName = deviceNames[deviceId] || deviceId;
+
+                for (const [field, value] of Object.entries(metrics)) {
+                    const fieldName = powerFields[field] || field;
+                    let displayValue, unit;
+
+                    // Skip voltage field
+                    if (field === 'voltage') {
+                        continue;
+                    }
+
+                    if (field === 'power') {
+                        displayValue = value.toFixed(1);
+                        unit = 'W';
+                    } else if (field === 'current') {
+                        displayValue = value.toFixed(3);
+                        unit = 'A';
+                    } else if (field === 'energy') {
+                        displayValue = (value / 1000).toFixed(2);
+                        unit = 'kWh';
+                    } else if (field === 'output') {
+                        displayValue = value ? 'PÅ' : 'AV';
+                        unit = '';
+                    } else {
+                        displayValue = value;
+                        unit = '';
+                    }
+
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>${deviceName}</td>
+                        <td>${fieldName}</td>
+                        <td>
+                            <span class="value">${displayValue}</span>
+                            <span class="unit">${unit}</span>
+                        </td>
+                    `;
+                }
+            }
+
+            document.getElementById('power-timestamp').textContent =
+                'Senast uppdaterad: ' + new Date().toLocaleString('sv-SE');
+            document.getElementById('power-data').style.display = 'block';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        // Fetch data immediately and then every 30 seconds
+        fetchData();
+        setInterval(fetchData, 30000);
+    </script>
+</body>
+</html>

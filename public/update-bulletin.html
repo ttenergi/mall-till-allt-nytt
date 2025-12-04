@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Uppdatera Anslagstavla</title>
+</head>
+<body>
+    <h1>Enkel uppdatering</h1>
+    <p>Redigera JSON nedan och klicka spara:</p>
+    <textarea id="json" style="width:100%; height:400px">
+{
+  "notices": [
+    {
+      "type": "info",
+      "icon": "📅",
+      "message": "Skriv ditt meddelande här",
+      "date": "2025-10-04"
+    }
+  ]
+}
+    </textarea>
+    <button onclick="save()">Spara</button>
+    
+    <script>
+    function save() {
+        const data = document.getElementById('json').value;
+        // Här skulle vi behöva en backend för att spara
+        alert('För att spara:\n1. Kopiera texten\n2. Kör: nano /home/ttiot/TTIOT/parkgatan.1.1.0/public/bulletin.json\n3. Klistra in och spara\n4. Kör: docker compose restart parkgatan-web');
+    }
+    </script>
+</body>
+</html>

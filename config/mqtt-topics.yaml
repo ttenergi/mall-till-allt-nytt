@@ -1,0 +1,129 @@
+# MQTT Topic Structure for PARKGATAN Platform
+# HiveMQ Cloud integration for Shelly devices
+
+# Topic naming convention:
+# parkgatan/{location}/{device_type}/{device_id}/{component}/{action}
+
+topics:
+  # Status topics (devices publish here)
+  status:
+    heat_pumps: "parkgatan/trestadcenter/heatpump/+/status"
+    electrical: "parkgatan/trestadcenter/electrical/+/status"
+    relay_controllers: "parkgatan/trestadcenter/relay/+/status"
+
+    # Specific devices
+    vp1_power: "parkgatan/trestadcenter/heatpump/vp1/power/status"
+    vp1_temp: "parkgatan/trestadcenter/heatpump/vp1/temp/status"
+    vp2_power: "parkgatan/trestadcenter/heatpump/vp2/power/status"
+    vp2_temp: "parkgatan/trestadcenter/heatpump/vp2/temp/status"
+    huvudcentral: "parkgatan/trestadcenter/electrical/huvudcentral/status"
+    pm4_vvc: "parkgatan/trestadcenter/relay/pm4_vvc/status"
+
+    # Kylsystem temperaturgivare
+    returkyl: "parkgatan/trestadcenter/cooling/shelly1pmg3-dcda0cb1157c/temperature/100/status"
+    stigare_kyl: "parkgatan/trestadcenter/cooling/shelly1pmg3-dcda0cb1157c/temperature/101/status"
+
+    # VP Styrning Pro 4PM
+    vp_styrning_status: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/status"
+    vp_relay_ch0: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/0/status"
+    vp_relay_ch1: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/1/status"
+    vp_relay_ch2: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/2/status"
+    vp_relay_ch3: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/3/status"
+
+  # Command topics (platform publishes here)
+  commands:
+    relay_control: "parkgatan/trestadcenter/relay/+/command"
+
+    # Specific commands
+    pm4_vvc_ch0: "parkgatan/trestadcenter/relay/pm4_vvc/channel/0/set"
+    pm4_vvc_ch1: "parkgatan/trestadcenter/relay/pm4_vvc/channel/1/set"
+    pm4_vvc_ch2: "parkgatan/trestadcenter/relay/pm4_vvc/channel/2/set"
+    pm4_vvc_ch3: "parkgatan/trestadcenter/relay/pm4_vvc/channel/3/set"
+
+    # VP Styrning kommandon
+    vp_relay_ch0_cmd: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/0/set"
+    vp_relay_ch1_cmd: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/1/set"
+    vp_relay_ch2_cmd: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/2/set"
+    vp_relay_ch3_cmd: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/3/set"
+
+  # Alarm topics
+  alarms:
+    critical: "parkgatan/trestadcenter/alarm/critical"
+    high: "parkgatan/trestadcenter/alarm/high"
+    medium: "parkgatan/trestadcenter/alarm/medium"
+
+    # Device-specific alarms
+    vp1_alarms: "parkgatan/trestadcenter/heatpump/vp1/alarm"
+    vp2_alarms: "parkgatan/trestadcenter/heatpump/vp2/alarm"
+    vp3_alarms: "parkgatan/trestadcenter/heatpump/vp3/alarm"
+
+  # System topics
+  system:
+    health: "parkgatan/system/health"
+    collector_status: "parkgatan/system/collector/status"
+    influx_status: "parkgatan/system/influxdb/status"
+
+# Shelly native MQTT topics (when using local MQTT)
+shelly_topics:
+  # Gen 2 devices (Pro 3EM, Pro 4PM, Plus 1PM)
+  status: "shellypro3em-{device_id}/status/#"
+  events: "shellypro3em-{device_id}/events/#"
+  online: "shellypro3em-{device_id}/online"
+
+  # Gen 3 devices (1PM Gen3, Plus Add-on)
+  gen3_status: "shelly1pmg3-{device_id}/status/#"
+  gen3_temperature: "shelly1pmg3-{device_id}/status/temperature:{sensor_id}"
+  gen3_events: "shelly1pmg3-{device_id}/events/#"
+  gen3_online: "shelly1pmg3-{device_id}/online"
+
+  # RPC format (Gen 2+)
+  rpc: "shellypro3em-{device_id}/rpc"
+
+  # Command format
+  command: "shellypro3em-{device_id}/command/{component}/{action}"
+
+# HiveMQ Cloud configuration
+hivemq:
+  broker_url: "mqtt://your-cluster.hivemq.cloud:8883"
+  username: "parkgatan_collector"
+  client_id: "parkgatan-trestadcenter-001"
+  qos: 1
+  retain: false
+  clean_session: true
+
+  # TLS settings
+  tls:
+    enabled: true
+    ca_cert_path: "/app/config/hivemq-ca.crt"
+
+# Message formats
+message_formats:
+  # Status message (JSON)
+  status_example:
+    timestamp: "2025-01-01T12:00:00Z"
+    device_id: "vp1_master"
+    component: "power_meter"
+    online: true
+    data:
+      total_power: 15000
+      phase_a_voltage: 230
+      phase_a_current: 22.5
+
+  # Command message (JSON)
+  command_example:
+    timestamp: "2025-01-01T12:00:00Z"
+    device_id: "pm4_vvc"
+    channel: 0
+    action: "set"
+    value: true
+
+# Retained messages (for last-known state)
+retained_topics:
+  - "parkgatan/trestadcenter/+/+/status"
+  - "parkgatan/system/health"
+
+# Quality of Service levels
+qos_levels:
+  status_updates: 0    # At most once (fire and forget)
+  commands: 1          # At least once (acknowledged)
+  alarms: 2            # Exactly once (guaranteed)

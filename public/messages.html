@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parkgatan - Anslagstavla</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .message {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .time {
+            color: #6b7280;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .back {
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        .clear-btn {
+            background: #ef4444;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back">← Tillbaka till dashboard</a>
+
+        <div class="card">
+            <h1>📝 Anslagstavla</h1>
+            <form id="messageForm">
+                <textarea id="messageInput" placeholder="Skriv ditt meddelande här..." required></textarea>
+                <button type="submit">Skicka meddelande</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Senaste meddelanden</h2>
+            <div id="messagesList"></div>
+            <button class="clear-btn" onclick="clearAll()">Rensa alla meddelanden</button>
+        </div>
+    </div>
+
+    <script>
+        // Hämta meddelanden från localStorage
+        function getMessages() {
+            const stored = localStorage.getItem('parkgatan_messages');
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        // Spara meddelanden
+        function saveMessages(messages) {
+            localStorage.setItem('parkgatan_messages', JSON.stringify(messages));
+
+            // Uppdatera också bulletin.json format för dashboard
+            const bulletinFormat = {
+                notices: messages.slice(0, 5).map(msg => ({
+                    type: "info",
+                    icon: "💬",
+                    message: msg.text,
+                    date: msg.date
+                }))
+            };
+            localStorage.setItem('parkgatan_bulletin', JSON.stringify(bulletinFormat));
+        }
+
+        // Visa meddelanden
+        function displayMessages() {
+            const messages = getMessages();
+            const list = document.getElementById('messagesList');
+
+            if (messages.length === 0) {
+                list.innerHTML = '<p style="color: #6b7280;">Inga meddelanden än</p>';
+                return;
+            }
+
+            list.innerHTML = messages.slice(0, 10).map(msg => `
+                <div class="message">
+                    <div>${msg.text}</div>
+                    <div class="time">📅 ${msg.timestamp}</div>
+                </div>
+            `).join('');
+        }
+
+        // Lägg till nytt meddelande
+        document.getElementById('messageForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const messages = getMessages();
+            const now = new Date();
+
+            messages.unshift({
+                text: text,
+                timestamp: now.toLocaleString('sv-SE'),
+                date: now.toISOString().split('T')[0]
+            });
+
+            // Behåll max 20 meddelanden
+            if (messages.length > 20) {
+                messages.length = 20;
+            }
+
+            saveMessages(messages);
+            displayMessages();
+            input.value = '';
+
+            // Visa bekräftelse
+            input.style.background = '#dcfce7';
+            setTimeout(() => {
+                input.style.background = '';
+            }, 1000);
+        });
+
+        // Rensa alla
+        function clearAll() {
+            if (confirm('Vill du verkligen rensa alla meddelanden?')) {
+                localStorage.removeItem('parkgatan_messages');
+                localStorage.removeItem('parkgatan_bulletin');
+                displayMessages();
+            }
+        }
+
+        // Visa vid start
+        displayMessages();
+    </script>
+</body>
+</html>

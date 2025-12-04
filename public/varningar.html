@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARKGATAN - Varningar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(30, 30, 50, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header h1 {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .card {
+            background: rgba(30, 30, 50, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.8);
+            font-size: 18px;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ef4444;
+        }
+
+        .timestamp {
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .warnings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .warning-box {
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            transition: all 0.3s ease;
+        }
+
+        .warning-box.active {
+            border-color: #ef4444;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.05) 100%);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .warning-box .warning-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .warning-box .warning-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .warning-box.active .warning-icon {
+            background: #ef4444;
+            color: white;
+        }
+
+        .warning-box .warning-title {
+            font-weight: 700;
+            font-size: 18px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .warning-box.active .warning-title {
+            color: #f87171;
+        }
+
+        .warning-box .warning-status {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 5px;
+        }
+
+        .warning-box.active .warning-status {
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        .warning-box .warning-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 10px;
+        }
+
+        .warning-box.active .warning-value {
+            color: #f87171;
+        }
+
+        .warning-box .warning-limit {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 5px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            background: #22c55e;
+        }
+
+        .status-indicator.warning {
+            background: #ef4444;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .summary-box {
+            background: rgba(30, 30, 50, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .summary-box.all-ok {
+            border-left: 5px solid #22c55e;
+        }
+
+        .summary-box.has-warnings {
+            border-left: 5px solid #ef4444;
+        }
+
+        .summary-icon {
+            font-size: 40px;
+        }
+
+        .summary-text h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .summary-box.all-ok .summary-text h3 {
+            color: #22c55e;
+        }
+
+        .summary-box.has-warnings .summary-text h3 {
+            color: #ef4444;
+        }
+
+        .summary-text p {
+            color: rgba(255,255,255,0.6);
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .warnings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚠️ Varningar</h1>
+            <a href="index.html" class="back-link">← Tillbaka till Dashboard</a>
+        </div>
+
+        <div id="loading" class="loading">
+            Laddar varningar...
+        </div>
+
+        <div id="error" style="display: none;" class="error"></div>
+
+        <div id="summary-box" class="summary-box all-ok" style="display: none;">
+            <div class="summary-icon" id="summary-icon"></div>
+            <div class="summary-text">
+                <h3 id="summary-title"></h3>
+                <p id="summary-description"></p>
+            </div>
+        </div>
+
+        <div id="warnings-card" style="display: none;" class="card">
+            <h2>Alla varningar</h2>
+            <div class="warnings-grid" id="warnings-grid">
+            </div>
+            <div class="timestamp" id="warnings-timestamp"></div>
+        </div>
+    </div>
+
+    <script>
+        // Kolla om användaren är inloggad
+        if (sessionStorage.getItem('parkgatan_authenticated') !== 'true') {
+            window.location.href = '/login.html';
+        }
+
+        // Definiera alla varningar som ska övervakas
+        // Lägg till varningar här enligt detta format:
+        // {
+        //     id: 'unikt_id',
+        //     name: 'Visningsnamn',
+        //     icon: '🔥',
+        //     sensor: 'SensorNamn',
+        //     condition: (temp) => temp > 25,  // villkor för när varning ska triggas
+        //     limit: 'Max 25°C',
+        //     getMessage: (temp) => `${temp.toFixed(1)}°C - Varningstext`
+        // }
+        const warningDefinitions = [
+        ];
+
+        async function fetchWarnings() {
+            try {
+                // Hämta temperaturmedelvärden för att kolla varningar
+                const response = await fetch('/api/temperature-averages');
+                if (!response.ok) {
+                    throw new Error('Kunde inte hämta temperaturdata');
+                }
+
+                const data = await response.json();
+                const hourlyData = data.hourly || [];
+
+                // Hitta senaste värden för varje sensor
+                const latestValues = {};
+                for (const row of hourlyData) {
+                    const existing = latestValues[row.sensor_name];
+                    if (!existing || new Date(row.hour) > new Date(existing.hour)) {
+                        latestValues[row.sensor_name] = row;
+                    }
+                }
+
+                displayWarnings(latestValues);
+                document.getElementById('loading').style.display = 'none';
+                hideError();
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Kunde inte hämta varningar: ' + error.message);
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayWarnings(sensorData) {
+            const grid = document.getElementById('warnings-grid');
+            grid.innerHTML = '';
+
+            let activeWarnings = 0;
+            const activeWarningNames = [];
+
+            for (const warning of warningDefinitions) {
+                // Hitta matchande sensor
+                let sensorValue = null;
+                for (const [sensorName, data] of Object.entries(sensorData)) {
+                    if (sensorName.includes(warning.sensor) || sensorName === warning.sensor) {
+                        sensorValue = parseFloat(data.avg_temperature);
+                        break;
+                    }
+                }
+
+                const isActive = sensorValue !== null && warning.condition(sensorValue);
+                if (isActive) {
+                    activeWarnings++;
+                    activeWarningNames.push(warning.name);
+                }
+
+                const box = document.createElement('div');
+                box.className = `warning-box ${isActive ? 'active' : ''}`;
+                box.innerHTML = `
+                    <div class="warning-header">
+                        <div class="warning-icon">${warning.icon}</div>
+                        <div class="warning-title">${warning.name}</div>
+                    </div>
+                    <div class="warning-status">
+                        <span class="status-indicator ${isActive ? 'warning' : ''}"></span>
+                        ${isActive ? 'AKTIV' : 'OK'}
+                    </div>
+                    <div class="warning-value">
+                        ${sensorValue !== null ? warning.getMessage(sensorValue) : 'Ingen data'}
+                    </div>
+                    <div class="warning-limit">Gräns: ${warning.limit}</div>
+                `;
+                grid.appendChild(box);
+            }
+
+            // Uppdatera sammanfattning
+            const summaryBox = document.getElementById('summary-box');
+            const summaryIcon = document.getElementById('summary-icon');
+            const summaryTitle = document.getElementById('summary-title');
+            const summaryDescription = document.getElementById('summary-description');
+
+            if (activeWarnings === 0) {
+                summaryBox.className = 'summary-box all-ok';
+                summaryIcon.textContent = '✅';
+                summaryTitle.textContent = 'Inga larm aktiva';
+                summaryDescription.textContent = 'Alla värden är inom normala gränser.';
+            } else {
+                summaryBox.className = 'summary-box has-warnings';
+                summaryIcon.textContent = '⚠️';
+                summaryTitle.textContent = `${activeWarnings} larm aktiv${activeWarnings > 1 ? 'a' : 't'}`;
+                summaryDescription.textContent = activeWarningNames.join(', ');
+            }
+
+            summaryBox.style.display = 'flex';
+            document.getElementById('warnings-card').style.display = 'block';
+            document.getElementById('warnings-timestamp').textContent =
+                'Senast uppdaterad: ' + new Date().toLocaleString('sv-SE');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        // Hämta data direkt och sen var 30:e sekund
+        fetchWarnings();
+        setInterval(fetchWarnings, 30000);
+    </script>
+</body>
+</html>
