@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PARKGATAN - Data Viewer</title>
+    <title>KUNDNAMN_UPPER - Data Viewer</title>
     <style>
         * {
             margin: 0;
@@ -16,6 +16,52 @@
             background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
             min-height: 100vh;
             padding: 20px;
+            padding-top: 70px;
+        }
+
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 26, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+        .top-nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(96, 165, 250, 0.4);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #10b981, #059669);
         }
 
         .container {
@@ -142,10 +188,20 @@
     </style>
 </head>
 <body>
+    <nav class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-link">🏠 Dashboard</a>
+            <a href="varningar.html" class="nav-link">⚠️ Varningar</a>
+            <a href="historik.html" class="nav-link">📈 Historik</a>
+            <a href="data.html" class="nav-link active">📋 All Data</a>
+            <a href="https://influx-KUNDNAMN.ttiot.se" target="_blank" class="nav-link">📊 InfluxDB</a>
+            <a href="admin.html" class="nav-link">⚙️ Admin</a>
+        </div>
+    </nav>
+
     <div class="container">
         <div class="header">
-            <h1>📊 PARKGATAN Data Viewer</h1>
-            <a href="index.html" class="back-link">← Tillbaka till Dashboard</a>
+            <h1>📊 KUNDNAMN_UPPER Data Viewer</h1>
         </div>
 
         <div id="loading" class="loading">
@@ -187,37 +243,23 @@
 
     <script>
         // Kolla om användaren är inloggad
-        if (sessionStorage.getItem('parkgatan_authenticated') !== 'true') {
+        if (sessionStorage.getItem('KUNDNAMN_authenticated') !== 'true') {
             window.location.href = '/login.html';
         }
 
-        const deviceNames = {
-            'shelly_plus': 'Shelly Plus - Temp Rigg 3#2',
-            'ht_blu_1': 'HT BLU #1 - Temp Rigg 3#1',
-            'ht_blu_4': 'HT BLU #4 - Temp Rigg #4',
-            'ht_blu_ute': 'HT BLU Ute - Temp Rigg 1',
-            'shelly_plug': 'Shelly Plug - Temp Rigg 3'
-        };
+        // Enhetsnamn - uppdateras automatiskt från API
+        const deviceNames = {};
 
         const sensorNames = {
-            'Sensor_1': 'Framledning fläktkonvektor',
-            'Sensor_2': 'Retur fläktkonvektor',
-            'Sensor_3': 'Omgivande rumstemperatur',
-            'humidity': 'Luftfuktighet'
+            'temperature': 'Temperatur',
+            'humidity': 'Luftfuktighet',
+            'power': 'Effekt',
+            'current': 'Ström',
+            'energy': 'Energi'
         };
 
         // Device-specific sensor names
-        const deviceSpecificSensorNames = {
-            'ht_blu_1': {
-                'temperature': 'Kontorsdel rumstemperatur'
-            },
-            'ht_blu_4': {
-                'temperature': 'Mot yttervägg rumstemperatur'
-            },
-            'ht_blu_ute': {
-                'temperature': 'Utetemperatur'
-            }
-        };
+        const deviceSpecificSensorNames = {};
 
         const powerFields = {
             'power': 'Effekt',
@@ -268,6 +310,8 @@
                         sensorName = sensorNames[sensor] || sensor;
                     }
 
+                    if (value === null || value === undefined) continue;
+
                     const row = tbody.insertRow();
 
                     row.innerHTML = `
@@ -302,8 +346,8 @@
                     const fieldName = powerFields[field] || field;
                     let displayValue, unit;
 
-                    // Skip voltage field
-                    if (field === 'voltage') {
+                    // Skip voltage field and null values
+                    if (field === 'voltage' || value === null || value === undefined) {
                         continue;
                     }
 

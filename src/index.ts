@@ -14,7 +14,7 @@ import { AnalyticsService } from './services/AnalyticsService';
 import { EnergyAveragesService } from './services/EnergyAveragesService';
 
 /**
- * PARKGATAN IoT Platform - Main Entry Point
+ * KUNDNAMN_UPPER IoT Platform - Main Entry Point
  * Collects data from Shelly devices and weather data, writes to InfluxDB
  */
 
@@ -690,7 +690,7 @@ function startHealthServer(): void {
 
       // Device name mapping
       const deviceNames: Record<string, { name: string; location: string; icon: string; type: string }> = {
-        '08b61fcd4e6c': { name: 'Parkgatan Sval', location: 'Svalkyla', icon: '🌡️', type: 'ht' },
+        '08b61fcd4e6c': { name: 'KUNDNAMN_TITLE Sval', location: 'Svalkyla', icon: '🌡️', type: 'ht' },
         'XB137192904574478': { name: 'Sval BLU', location: 'Svalkyla', icon: '🔵', type: 'blu_ht' },
         'XB137192909722213': { name: 'Ute Temp', location: 'Utomhus', icon: '🌤️', type: 'blu_ht' },
         '4855199a52cc': { name: 'Spott-tankar Park', location: 'Spott/Tankar', icon: '📟', type: 'addon' },
@@ -884,7 +884,7 @@ async function ensureBuckets(): Promise<void> {
  */
 async function main(): Promise<void> {
   try {
-    logger.info('=== PARKGATAN IoT Platform Starting ===');
+    logger.info('=== KUNDNAMN_UPPER IoT Platform Starting ===');
 
     // Load configuration
     logger.info('Loading configuration...');
@@ -951,7 +951,7 @@ async function main(): Promise<void> {
     // Schedule analytics/predictions
     scheduleAnalytics();
 
-    logger.info('=== PARKGATAN IoT Platform Started Successfully ===');
+    logger.info('=== KUNDNAMN_UPPER IoT Platform Started Successfully ===');
   } catch (error) {
     if (error instanceof Error) {
       logger.error(`Failed to start: ${error.message}`);

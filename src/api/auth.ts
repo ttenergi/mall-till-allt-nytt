@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 
 // Hämta credentials från miljövariabler
-const VALID_USERNAME = process.env.WEB_USERNAME || 'parkgatan';
+const VALID_USERNAME = process.env.WEB_USERNAME || 'KUNDNAMN';
 const VALID_PASSWORD = process.env.WEB_PASSWORD || 'changeme';
 
 // Session interface

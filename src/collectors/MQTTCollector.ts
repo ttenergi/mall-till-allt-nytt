@@ -32,7 +32,7 @@ export class MQTTCollector {
     return new Promise((resolve, reject) => {
       try {
         const options: mqtt.IClientOptions = {
-          clientId: `parkgatan-collector-${Math.random().toString(16).slice(2, 10)}`,
+          clientId: `KUNDNAMN-collector-${Math.random().toString(16).slice(2, 10)}`,
           clean: true,
           reconnectPeriod: 5000,
           connectTimeout: 30000,
@@ -115,7 +115,7 @@ export class MQTTCollector {
   }
 
   /**
-   * Subscribe to custom PARKGATAN topics
+   * Subscribe to custom KUNDNAMN_UPPER topics
    */
   public subscribeTopic(topic: string, callback: (data: any) => void): void {
     if (!this.client) {
@@ -164,7 +164,7 @@ export class MQTTCollector {
 
     const rpcRequest = {
       id: requestId,
-      src: 'parkgatan-collector',
+      src: 'KUNDNAMN-collector',
       method,
       params,
     };

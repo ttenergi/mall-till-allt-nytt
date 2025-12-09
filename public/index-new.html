@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PARKGATAN IoT - Övervakning</title>
+    <title>KUNDNAMN_UPPER IoT - Övervakning</title>
     <style>
         * {
             margin: 0;
@@ -254,7 +254,7 @@
 <body>
     <div class="container">
         <header class="header">
-            <div class="logo">🏭 PARKGATAN IoT</div>
+            <div class="logo">🏭 KUNDNAMN_UPPER IoT</div>
             <div class="time" id="current-time"></div>
         </header>
 
@@ -339,7 +339,7 @@
             <div class="card">
                 <h2 class="card-title">🔗 Snabblänkar</h2>
                 <div class="links">
-                    <a href="https://influx-parkgatan.ttiot.se" target="_blank" class="link-btn">📊 InfluxDB</a>
+                    <a href="https://influx-KUNDNAMN.ttiot.se" target="_blank" class="link-btn">📊 InfluxDB</a>
                     <a href="https://my.shelly.cloud" target="_blank" class="link-btn">🏠 Shelly Cloud</a>
                 </div>
             </div>
@@ -356,7 +356,7 @@
 
     <script>
         // Check authentication
-        if (sessionStorage.getItem('parkgatan_authenticated') !== 'true') {
+        if (sessionStorage.getItem('KUNDNAMN_authenticated') !== 'true') {
             window.location.href = '/login.html';
         }
 
@@ -401,7 +401,7 @@
         // Load bulletin board
         async function loadBulletin() {
             try {
-                const localBulletin = localStorage.getItem('parkgatan_bulletin');
+                const localBulletin = localStorage.getItem('KUNDNAMN_bulletin');
                 if (localBulletin) {
                     const data = JSON.parse(localBulletin);
                     displayBulletin(data);

@@ -45,7 +45,7 @@ export class EnergyPredictionModel {
   constructor() {
     const url = process.env.INFLUXDB_URL || 'http://localhost:8086';
     const token = process.env.INFLUXDB_TOKEN || '';
-    this.org = process.env.INFLUXDB_ORG || 'parkgatan';
+    this.org = process.env.INFLUXDB_ORG || 'KUNDNAMN';
 
     this.client = new InfluxDB({ url, token });
     this.modelPath = path.join(__dirname, '../../models/energy_prediction.json');

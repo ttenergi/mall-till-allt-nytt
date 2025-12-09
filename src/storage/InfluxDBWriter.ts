@@ -20,7 +20,7 @@ export class InfluxDBWriter {
   constructor(batchSize: number = 100, batchTimeout: number = 5000) {
     this.url = process.env.INFLUXDB_URL || 'http://localhost:8086';
     const token = process.env.INFLUXDB_TOKEN || '';
-    this.org = process.env.INFLUXDB_ORG || 'parkgatan';
+    this.org = process.env.INFLUXDB_ORG || 'KUNDNAMN';
 
     if (!token) {
       throw new Error('INFLUXDB_TOKEN environment variable is required');
@@ -44,7 +44,7 @@ export class InfluxDBWriter {
    */
   private getWriteApi(bucket: string): WriteApi {
     const writeApi = this.client.getWriteApi(this.org, bucket, 'ms');
-    writeApi.useDefaultTags({ source: 'parkgatan-collector' });
+    writeApi.useDefaultTags({ source: 'KUNDNAMN-collector' });
     return writeApi;
   }
 

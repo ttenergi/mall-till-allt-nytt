@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PARKGATAN - Dashboard</title>
+    <title>KUNDNAMN_UPPER - Dashboard</title>
     <style>
         * {
             margin: 0;
@@ -131,7 +131,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🌡️ PARKGATAN Dashboard</h1>
+            <h1>🌡️ KUNDNAMN_UPPER Dashboard</h1>
             <div class="last-update">Senast uppdaterad: <span id="last-update">--</span></div>
         </div>
 
@@ -179,12 +179,8 @@
             const card = document.createElement('div');
             card.className = 'card';
 
-            const deviceNames = {
-                'shelly_plus': 'Shelly Plus (3 Sensorer)',
-                'ht_blu_1': 'HT BLU Sensor #1',
-                'ht_blu_4': 'HT BLU Sensor #4',
-                'shelly_plug': 'Shelly Plug'
-            };
+            // Enhetsnamn hämtas dynamiskt - ingen hårdkodning
+            const deviceNames = {};
 
             const deviceName = deviceNames[deviceId] || deviceId;
 

@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>PARKGATAN - Shelly IoT Dashboard</title>
+    <title>KUNDNAMN_UPPER - Shelly IoT Dashboard</title>
     <script src="chart.min.js?v=20251203"></script>
     <script src="chartjs-plugin-annotation.min.js?v=20251203"></script>
     <style>
@@ -21,6 +21,7 @@
             background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
             min-height: 100vh;
             padding: 20px;
+            padding-top: 70px;
         }
 
         .container {
@@ -271,6 +272,28 @@
             font-weight: 600;
         }
 
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 26, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+        .top-nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         .quick-links {
             display: flex;
             gap: 10px;
@@ -295,6 +318,10 @@
         .quick-link:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(96, 165, 250, 0.4);
+        }
+
+        .quick-link.active {
+            background: linear-gradient(135deg, #10b981, #059669);
         }
 
         .averages-section {
@@ -1194,9 +1221,32 @@
     </style>
 </head>
 <body>
+    <nav class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="quick-link active">
+                🏠 Dashboard
+            </a>
+            <a href="varningar.html" class="quick-link">
+                ⚠️ Varningar
+            </a>
+            <a href="historik.html" class="quick-link">
+                📈 Historik
+            </a>
+            <a href="data.html" class="quick-link">
+                📋 All Data
+            </a>
+            <a href="https://influx-KUNDNAMN.ttiot.se" target="_blank" class="quick-link">
+                📊 InfluxDB
+            </a>
+            <a href="admin.html" class="quick-link">
+                ⚙️ Admin
+            </a>
+        </div>
+    </nav>
+
     <div class="container">
         <div class="header">
-            <h1>🌡️ PARKGATAN Shelly IoT Dashboard</h1>
+            <h1>🌡️ KUNDNAMN_UPPER Shelly IoT Dashboard</h1>
             <div class="header-info">
                 <div>
                     <span class="status-badge">
@@ -1208,23 +1258,6 @@
                 <div class="last-update">
                     Senast uppdaterad: <strong id="last-update">--:--:--</strong>
                 </div>
-            </div>
-            <div class="quick-links" id="quick-links">
-                <a href="varningar.html" class="quick-link">
-                    ⚠️ Varningar
-                </a>
-                <a href="historik.html" class="quick-link">
-                    📈 Historik
-                </a>
-                <a href="data.html" class="quick-link">
-                    📋 Visa All Data
-                </a>
-                <a href="https://control.shelly.cloud" target="_blank" class="quick-link">
-                    ☁️ Shelly Cloud
-                </a>
-                <a id="influxdb-link" href="https://influx-parkgatan.ttiot.se/" target="_blank" class="quick-link">
-                    📊 InfluxDB Notebooks
-                </a>
             </div>
         </div>
 
@@ -1238,20 +1271,12 @@
                     <div class="summary-sub" id="summary-price-trend"></div>
                 </div>
             </div>
-            <div class="summary-card temp">
-                <div class="summary-icon">🌡️</div>
-                <div class="summary-content">
-                    <div class="summary-value" id="summary-temp">--</div>
-                    <div class="summary-label">Svalkyla temperatur</div>
-                    <div class="summary-sub" id="summary-temp-change"></div>
-                </div>
-            </div>
             <div class="summary-card">
-                <div class="summary-icon">🌤️</div>
+                <div class="summary-icon">⚡</div>
                 <div class="summary-content">
-                    <div class="summary-value" id="summary-outdoor">--</div>
-                    <div class="summary-label">Utomhustemperatur</div>
-                    <div class="summary-sub" id="summary-outdoor-humidity"></div>
+                    <div class="summary-value" id="summary-power">--</div>
+                    <div class="summary-label">Elmätare</div>
+                    <div class="summary-sub" id="summary-power-sub"></div>
                 </div>
             </div>
             <div class="summary-card status">
@@ -1429,7 +1454,7 @@
     <script>
         // Kolla om användaren är inloggad
         (function() {
-            if (sessionStorage.getItem('parkgatan_authenticated') !== 'true') {
+            if (sessionStorage.getItem('KUNDNAMN_authenticated') !== 'true') {
                 window.location.href = '/login.html';
                 return;
             }
@@ -1437,7 +1462,7 @@
 
         // ===== TEMA-VÄXLARE =====
         const themeToggle = document.getElementById('theme-toggle');
-        const savedTheme = localStorage.getItem('parkgatan_theme') || 'dark';
+        const savedTheme = localStorage.getItem('KUNDNAMN_theme') || 'dark';
 
         if (savedTheme === 'light') {
             document.body.classList.add('light-theme');
@@ -1448,7 +1473,7 @@
             document.body.classList.toggle('light-theme');
             const isLight = document.body.classList.contains('light-theme');
             themeToggle.textContent = isLight ? '☀️' : '🌙';
-            localStorage.setItem('parkgatan_theme', isLight ? 'light' : 'dark');
+            localStorage.setItem('KUNDNAMN_theme', isLight ? 'light' : 'dark');
         });
 
         // ===== SÖKFUNKTION =====
@@ -1498,158 +1523,12 @@
             });
         }
 
-        // Gruppering av enheter efter område
-        const deviceGroups = {
-            'Svalkyla': ['08b61fcd4e6c', 'XB137192904574478'],
-            'Värmepump & Tankar': ['34945472bdb8', 'c049ef86e094', '4855199a52cc'],
-            'Kylsystem': ['84fce63ca784', 'c82e180c8b38'],
-            'Kök': ['441793a9cc94', '80646f81a0f5'],
-            'Källare': ['ecda3bc5ce98'],
-            'Spott System': ['4c75253417ad']
-        };
+        // Gruppering av enheter - fylls i dynamiskt baserat på devices.yaml
+        // Enheter grupperas efter location från API:t
+        const deviceGroups = {};
 
-        const deviceConfig = {
-            // === SVALKYLA ===
-            'parkgatan_sval': {
-                name: 'Parkgatan Sval',
-                icon: '🌡️',
-                location: 'Svalkyla',
-                ip: '192.168.50.48',
-                id: '08b61fcd4e6c',
-                group: 'Svalkyla',
-                sensors: {
-                    'Svalkyla_temperatur': 'Temperatur',
-                    'Svalkyla_luftfuktighet': 'Luftfuktighet'
-                }
-            },
-            'sval_blu': {
-                name: 'Sval BLU',
-                icon: '🔵',
-                location: 'Svalkyla',
-                id: 'XB137192904574478',
-                group: 'Svalkyla',
-                sensors: {
-                    'Sval_BLU_temperatur': 'Temperatur',
-                    'Sval_BLU_luftfuktighet': 'Luftfuktighet'
-                }
-            },
-            // === VÄRMEPUMP & TANKAR ===
-            'tankar_viessman': {
-                name: 'Värmepump',
-                icon: '🔥',
-                location: 'Värmepump & Tankar',
-                ip: '192.168.50.163',
-                id: '34945472bdb8',
-                group: 'Värmepump & Tankar',
-                sensors: {
-                    'VP_framledning': 'Framledning',
-                    'VP_retur': 'Retur',
-                    'VP_varmvatten': 'Varmvatten'
-                }
-            },
-            'tankar_ventil': {
-                name: 'Tankar Ventil',
-                icon: '🔧',
-                location: 'Värmepump & Tankar',
-                ip: '192.168.50.140',
-                id: 'c049ef86e094',
-                group: 'Värmepump & Tankar',
-                sensors: {
-                    'Tankar_ventil_state': 'Ventil',
-                    'Tankar_ventil_position': 'Position'
-                }
-            },
-            'spott_tankar': {
-                name: 'Spott-tankar',
-                icon: '📟',
-                location: 'Värmepump & Tankar',
-                ip: '192.168.50.31',
-                id: '4855199a52cc',
-                group: 'Värmepump & Tankar',
-                sensors: {
-                    'Spott_temp_100': 'Sensor 100',
-                    'Spott_temp_101': 'Sensor 101',
-                    'Spott_temp_102': 'Sensor 102',
-                    'Spott_temp_103': 'Sensor 103',
-                    'Spott_temp_104': 'Sensor 104'
-                }
-            },
-            // === KYLSYSTEM ===
-            'pump_kyla': {
-                name: 'Pump Kyla',
-                icon: '❄️',
-                location: 'Kylsystem',
-                ip: '192.168.50.187',
-                id: '84fce63ca784',
-                group: 'Kylsystem',
-                sensors: {
-                    'Pump_kyla_relay': 'Pump',
-                    'Pump_kyla_effekt': 'Effekt'
-                }
-            },
-            'avst_kyla': {
-                name: 'Avstängning Kyla',
-                icon: '🔧',
-                location: 'Kylsystem',
-                ip: '192.168.50.85',
-                id: 'c82e180c8b38',
-                group: 'Kylsystem',
-                sensors: {
-                    'Avst_kyla_state': 'Ventil',
-                    'Avst_kyla_effekt': 'Effekt'
-                }
-            },
-            // === KÖK ===
-            'disk': {
-                name: 'Disk',
-                icon: '🍽️',
-                location: 'Kök',
-                ip: '192.168.50.141',
-                id: '441793a9cc94',
-                group: 'Kök',
-                sensors: {
-                    'Disk_relay': 'Status'
-                }
-            },
-            'diskmaskin_plug': {
-                name: 'Diskmaskin',
-                icon: '🔌',
-                location: 'Kök',
-                ip: '192.168.50.4',
-                id: '80646f81a0f5',
-                group: 'Kök',
-                sensors: {
-                    'Diskmaskin_relay': 'Status',
-                    'Diskmaskin_effekt': 'Effekt'
-                }
-            },
-            // === KÄLLARE ===
-            'flakt_kallare': {
-                name: 'Fläkt Källare',
-                icon: '💨',
-                location: 'Källare',
-                ip: '192.168.50.49',
-                id: 'ecda3bc5ce98',
-                group: 'Källare',
-                sensors: {
-                    'Flakt_kallare_relay': 'Fläkt',
-                    'Flakt_kallare_effekt': 'Effekt'
-                }
-            },
-            // === SPOTT SYSTEM ===
-            'vaxelventil': {
-                name: 'Växelventil Spott',
-                icon: '⚙️',
-                location: 'Spott System',
-                ip: '192.168.50.252',
-                id: '4c75253417ad',
-                group: 'Spott System',
-                sensors: {
-                    'Vaxelventil_position': 'Position',
-                    'Vaxelventil_state': 'Status'
-                }
-            }
-        };
+        // Enhetskonfiguration - laddas dynamiskt från API baserat på devices.yaml
+        const deviceConfig = {};
 
         // Determine base URL for API calls (handles proxy situations)
         function getApiBaseUrl() {
@@ -1702,21 +1581,20 @@
 
             let onlineCount = 0;
 
-            // Gruppinställningar med ikoner
-            const groupConfig = {
-                'Svalkyla': { icon: '❄️', defaultOpen: false },
-                'Utomhus': { icon: '🌤️', defaultOpen: false },
-                'Värmepump & Tankar': { icon: '🔥', defaultOpen: false },
-                'Värmepump': { icon: '🔥', defaultOpen: false },
-                'Kylsystem': { icon: '🌀', defaultOpen: false },
-                'Kök': { icon: '🍽️', defaultOpen: false },
-                'Källare': { icon: '🏠', defaultOpen: false },
-                'Spott System': { icon: '⚙️', defaultOpen: false }
+            // Gruppinställningar - genereras dynamiskt baserat på enheter
+            // Standardikoner för vanliga grupper
+            const defaultGroupIcons = {
+                'Sensorer': '🌡️',
+                'Elmätare': '⚡',
+                'Reläer': '🔌',
+                'Temperatur': '🌡️',
+                'Effekt': '⚡',
+                'Övrigt': '📦'
             };
 
-            const groupOrder = Object.keys(groupConfig);
             const devicesByGroup = {};
 
+            // Gruppera enheter efter location
             for (const device of devices) {
                 if (device.online) onlineCount++;
                 const group = device.location || 'Övrigt';
@@ -1725,6 +1603,17 @@
                 }
                 devicesByGroup[group].push(device);
             }
+
+            // Skapa groupConfig dynamiskt
+            const groupConfig = {};
+            for (const groupName of Object.keys(devicesByGroup)) {
+                groupConfig[groupName] = {
+                    icon: defaultGroupIcons[groupName] || '📦',
+                    defaultOpen: Object.keys(devicesByGroup).length <= 3 // Öppna alla om få grupper
+                };
+            }
+
+            const groupOrder = Object.keys(devicesByGroup).sort();
 
             // Rendera grupper som hopfällbara flikar
             for (const groupName of groupOrder) {
@@ -1815,30 +1704,28 @@
         }
 
         function updateQuickStats(devices) {
-            // Hitta viktiga värden för snabbvy
-            let svalkylaTemp = null;
-            let vpFramledning = null;
+            // Hitta viktiga värden för snabbvy - söker generiskt efter sensortyper
             let outdoorTemp = null;
-            let outdoorHumidity = null;
+            let indoorTemp = null;
+            let humidity = null;
             let onlineCount = 0;
             let totalCount = devices.length;
 
             for (const device of devices) {
                 if (device.online) onlineCount++;
 
-                if (device.id === '08b61fcd4e6c' && device.values.temperature !== undefined) {
-                    svalkylaTemp = device.values.temperature;
-                }
-                if (device.id === '34945472bdb8' && device.values.ext_temp_0 !== undefined) {
-                    vpFramledning = device.values.ext_temp_0;
-                }
-                // Utomhustemperatur från BLU-sensor
-                if (device.id === 'XB137192909722213') {
-                    if (device.values.temperature !== undefined) {
-                        outdoorTemp = device.values.temperature;
+                // Sök efter utetemperatur (ext_temp_1 eller sensorer med 'ute' i namnet)
+                if (device.values) {
+                    // Extern temperatur-sensorer
+                    if (device.values.ext_temp_1 !== undefined && device.values.ext_temp_1 !== null && outdoorTemp === null) {
+                        outdoorTemp = device.values.ext_temp_1;
                     }
-                    if (device.values.humidity !== undefined) {
-                        outdoorHumidity = device.values.humidity;
+                    // BLU H&T sensorer - temperatur och luftfuktighet
+                    if (device.values.temperature !== undefined && device.values.temperature !== null && indoorTemp === null) {
+                        indoorTemp = device.values.temperature;
+                    }
+                    if (device.values.humidity !== undefined && device.values.humidity !== null && humidity === null) {
+                        humidity = device.values.humidity;
                     }
                 }
             }
@@ -1847,42 +1734,32 @@
             const quickStats = document.getElementById('quick-stats');
             if (quickStats) {
                 let html = '';
-                if (svalkylaTemp !== null) {
-                    html += `<span class="quick-stat">Svalkyla: <strong>${svalkylaTemp.toFixed(1)}°C</strong></span>`;
+                if (outdoorTemp !== null) {
+                    html += `<span class="quick-stat">Ute: <strong>${outdoorTemp.toFixed(1)}°C</strong></span>`;
                 }
-                if (vpFramledning !== null) {
-                    html += `<span class="quick-stat">VP Framledning: <strong>${vpFramledning.toFixed(1)}°C</strong></span>`;
+                if (indoorTemp !== null) {
+                    html += `<span class="quick-stat">Inne: <strong>${indoorTemp.toFixed(1)}°C</strong></span>`;
+                }
+                if (humidity !== null) {
+                    html += `<span class="quick-stat">Fukt: <strong>${humidity.toFixed(0)}%</strong></span>`;
                 }
                 quickStats.innerHTML = html;
             }
 
             // Uppdatera Dashboard Sammanfattning
-            updateDashboardSummary(devices, svalkylaTemp, outdoorTemp, outdoorHumidity, onlineCount, totalCount);
+            updateDashboardSummary(devices, outdoorTemp, indoorTemp, humidity, onlineCount, totalCount);
         }
 
-        function updateDashboardSummary(devices, svalkylaTemp, outdoorTemp, outdoorHumidity, onlineCount, totalCount) {
+        function updateDashboardSummary(devices, outdoorTemp, indoorTemp, humidity, onlineCount, totalCount) {
             document.getElementById('dashboard-summary').style.display = 'grid';
 
-            // Svalkyla temperatur
-            if (svalkylaTemp !== null) {
-                document.getElementById('summary-temp').textContent = svalkylaTemp.toFixed(1) + '°C';
-                // Visa färg baserat på temperatur
-                const tempCard = document.querySelector('.summary-card.temp');
-                if (svalkylaTemp < 10) {
-                    document.getElementById('summary-temp-change').textContent = '❄️ Kallt';
-                } else if (svalkylaTemp < 20) {
-                    document.getElementById('summary-temp-change').textContent = '✅ Optimalt';
-                } else {
-                    document.getElementById('summary-temp-change').textContent = '⚠️ Varmt';
-                }
-            }
-
-            // Utomhustemperatur
-            if (outdoorTemp !== null) {
-                document.getElementById('summary-outdoor').textContent = outdoorTemp.toFixed(1) + '°C';
-                if (outdoorHumidity !== null) {
-                    document.getElementById('summary-outdoor-humidity').textContent = `Luftfuktighet: ${outdoorHumidity.toFixed(0)}%`;
-                }
+            // Elmätare - hitta enhet med total_power
+            const deviceWithPower = devices.find(d => d.values?.total_power !== undefined);
+            if (deviceWithPower) {
+                const power = deviceWithPower.values.total_power;
+                const showKW = power >= 1000;
+                document.getElementById('summary-power').textContent = showKW ? (power / 1000).toFixed(2) + ' kW' : power.toFixed(0) + ' W';
+                document.getElementById('summary-power-sub').textContent = deviceWithPower.name || 'Elmätare';
             }
 
             // Enheter online
@@ -1911,7 +1788,7 @@
             const values = device.values || {};
 
             // Temperature
-            if (values.temperature !== undefined) {
+            if (values.temperature !== undefined && values.temperature !== null) {
                 const indicator = getTempIndicator(values.temperature);
                 valuesHTML += `
                     <div class="sensor">
@@ -1926,7 +1803,7 @@
             }
 
             // Humidity
-            if (values.humidity !== undefined) {
+            if (values.humidity !== undefined && values.humidity !== null) {
                 valuesHTML += `
                     <div class="sensor">
                         <div class="sensor-label">Luftfuktighet</div>
@@ -1940,7 +1817,7 @@
 
             // External/Addon temperatures
             for (let i = 100; i <= 104; i++) {
-                if (values[`temp_${i}`] !== undefined) {
+                if (values[`temp_${i}`] !== undefined && values[`temp_${i}`] !== null) {
                     const indicator = getTempIndicator(values[`temp_${i}`]);
                     valuesHTML += `
                         <div class="sensor">
@@ -1957,7 +1834,7 @@
 
             // Gen1 external temps
             for (let i = 0; i <= 2; i++) {
-                if (values[`ext_temp_${i}`] !== undefined) {
+                if (values[`ext_temp_${i}`] !== undefined && values[`ext_temp_${i}`] !== null) {
                     const labels = ['Framledning', 'Retur', 'Varmvatten'];
                     const indicator = getTempIndicator(values[`ext_temp_${i}`]);
                     valuesHTML += `
@@ -2013,7 +1890,7 @@
             }
 
             // Power
-            if (values.power !== undefined) {
+            if (values.power !== undefined && values.power !== null) {
                 const powerW = values.power;
                 const showKW = powerW >= 1000;
                 valuesHTML += `
@@ -2028,7 +1905,7 @@
             }
 
             // Total Power (3EM energy meters)
-            if (values.total_power !== undefined) {
+            if (values.total_power !== undefined && values.total_power !== null) {
                 const powerW = values.total_power;
                 const showKW = powerW >= 1000;
                 valuesHTML += `
@@ -2042,25 +1919,17 @@
                 `;
             }
 
-            // Phase power (3EM)
-            for (let i = 0; i <= 2; i++) {
-                if (values[`power_phase_${i}`] !== undefined) {
-                    const phaseLabels = ['Fas L1', 'Fas L2', 'Fas L3'];
-                    const powerW = values[`power_phase_${i}`];
-                    valuesHTML += `
-                        <div class="sensor">
-                            <div class="sensor-label">${phaseLabels[i]}</div>
-                            <div class="sensor-value">
-                                <span class="temp-value">${powerW.toFixed(0)}</span>
-                                <span class="temp-unit">W</span>
-                            </div>
-                        </div>
-                    `;
-                }
-            }
+            // Phase power (3EM) - dold, visar bara total effekt
+            // for (let i = 0; i <= 2; i++) {
+            //     if (values[`power_phase_${i}`] !== undefined && values[`power_phase_${i}`] !== null) {
+            //         const phaseLabels = ['Fas L1', 'Fas L2', 'Fas L3'];
+            //         const powerW = values[`power_phase_${i}`];
+            //         valuesHTML += `...`;
+            //     }
+            // }
 
             // Total Energy (3EM)
-            if (values.total_energy !== undefined) {
+            if (values.total_energy !== undefined && values.total_energy !== null) {
                 const energyKWh = values.total_energy / 1000;
                 valuesHTML += `
                     <div class="sensor">
@@ -2093,7 +1962,7 @@
             if (values.battery !== undefined) {
                 valuesHTML += `
                     <div class="sensor">
-                        <div class="sensor-label">Batteri</div>
+                        <div class="sensor-label">KUNDNAMN_TITLE</div>
                         <div class="sensor-value">
                             <span class="temp-value">${values.battery}</span>
                             <span class="temp-unit">%</span>
@@ -2378,18 +2247,19 @@
 
 
         // Temperature averages functionality
+        // Sensornamn - genereras dynamiskt baserat på tillgängliga sensorer
         const sensorLabels = {
-            'Svalkyla_temperatur': 'Svalkyla',
-            'Sval_BLU_temperatur': 'Sval BLU',
-            'VP_framledning': 'VP Framledning',
-            'VP_retur': 'VP Retur',
-            'VP_varmvatten': 'VP Varmvatten',
-            'Spott_temp_100': 'Spott 100',
-            'Spott_temp_101': 'Spott 101',
-            'Spott_temp_102': 'Spott 102',
-            'Spott_temp_103': 'Spott 103',
-            'Spott_temp_104': 'Spott 104',
-            'Delta': 'ΔT (Fram-Retur)'
+            'temperature': 'Temperatur',
+            'humidity': 'Luftfuktighet',
+            'ext_temp_0': 'Extern Temp 1',
+            'ext_temp_1': 'Extern Temp 2',
+            'ext_temp_2': 'Extern Temp 3',
+            'temp_100': 'Temp 100',
+            'temp_101': 'Temp 101',
+            'temp_102': 'Temp 102',
+            'temp_103': 'Temp 103',
+            'power': 'Effekt',
+            'energy': 'Energi'
         };
 
         function showTab(tab) {
@@ -2459,29 +2329,21 @@
         }
 
         function displayAverages(data) {
-            // Calculate delta for each row (VP framledning - retur)
-            data.hourly.forEach(row => {
-                if (row.VP_framledning !== undefined && row.VP_retur !== undefined) {
-                    row.Delta = Math.round((row.VP_framledning - row.VP_retur) * 10) / 10;
-                }
-            });
-            data.daily.forEach(row => {
-                if (row.VP_framledning !== undefined && row.VP_retur !== undefined) {
-                    row.Delta = Math.round((row.VP_framledning - row.VP_retur) * 10) / 10;
-                }
-            });
+            // Hitta alla tillgängliga sensorer dynamiskt från datan
+            const allSensors = new Set();
+            if (data.hourly && data.hourly.length > 0) {
+                Object.keys(data.hourly[0]).forEach(key => {
+                    if (key !== 'time' && key !== 'date') {
+                        allSensors.add(key);
+                    }
+                });
+            }
 
-            // Define which columns to show (named sensors + Delta)
-            const sensors = [
-                'Svalkyla_temperatur',
-                'Sval_BLU_temperatur',
-                'VP_framledning',
-                'VP_retur',
-                'VP_varmvatten',
-                'Spott_temp_100',
-                'Spott_temp_101',
-                'Delta'
-            ];
+            // Filtrera till numeriska sensorer (temperaturer, etc)
+            const sensors = Array.from(allSensors).filter(sensor => {
+                const sample = data.hourly.find(row => row[sensor] !== undefined);
+                return sample && typeof sample[sensor] === 'number';
+            });
 
             // Build hourly table
             const hourlyThead = document.getElementById('hourly-thead');
@@ -2618,86 +2480,43 @@
                 }
             });
 
-            const datasets = [
-                {
-                    label: 'Svalkyla',
-                    data: hourlyData.map(row => row.Svalkyla_temperatur),
-                    borderColor: '#3b82f6',
-                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                    borderWidth: 3,
-                    tension: 0.3,
-                    fill: false
-                },
-                {
-                    label: 'Sval BLU',
-                    data: hourlyData.map(row => row.Sval_BLU_temperatur),
-                    borderColor: '#8b5cf6',
-                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                    borderWidth: 3,
-                    tension: 0.3,
-                    fill: false
-                },
-                {
-                    label: 'VP Framledning',
-                    data: hourlyData.map(row => row.VP_framledning),
-                    borderColor: '#ef4444',
-                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                    borderWidth: 3,
-                    tension: 0.3,
-                    fill: false
-                },
-                {
-                    label: 'VP Retur',
-                    data: hourlyData.map(row => row.VP_retur),
-                    borderColor: '#f59e0b',
-                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                    borderWidth: 3,
-                    tension: 0.3,
-                    fill: false
-                },
-                {
-                    label: 'VP Varmvatten',
-                    data: hourlyData.map(row => row.VP_varmvatten),
-                    borderColor: '#10b981',
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                    borderWidth: 3,
-                    tension: 0.3,
-                    fill: false
-                },
-                {
-                    label: 'Spott 100',
-                    data: hourlyData.map(row => row.Spott_temp_100),
-                    borderColor: '#06b6d4',
-                    backgroundColor: 'rgba(6, 182, 212, 0.1)',
-                    borderWidth: 2,
-                    tension: 0.3,
-                    fill: false
-                },
-                {
-                    label: 'Spott 101',
-                    data: hourlyData.map(row => row.Spott_temp_101),
-                    borderColor: '#84cc16',
-                    backgroundColor: 'rgba(132, 204, 22, 0.1)',
-                    borderWidth: 2,
-                    tension: 0.3,
-                    fill: false
-                },
-                {
-                    label: 'Delta (ΔT)',
-                    data: hourlyData.map(row => {
-                        if (row.VP_framledning !== undefined && row.VP_retur !== undefined) {
-                            return Math.round((row.VP_framledning - row.VP_retur) * 10) / 10;
-                        }
-                        return null;
-                    }),
-                    borderColor: '#6b7280',
-                    backgroundColor: 'rgba(107, 114, 128, 0.1)',
-                    borderWidth: 2,
-                    borderDash: [5, 5],
-                    tension: 0.3,
-                    fill: false
-                }
+            // Färger för diagram - cirkulerar genom dessa
+            const chartColors = [
+                '#3b82f6', '#8b5cf6', '#ef4444', '#f59e0b', '#10b981',
+                '#06b6d4', '#84cc16', '#ec4899', '#6366f1', '#14b8a6'
             ];
+
+            // Generera datasets dynamiskt baserat på tillgängliga sensorer
+            const datasets = [];
+            const availableSensors = new Set();
+
+            // Hitta alla numeriska sensorer i datan
+            if (hourlyData.length > 0) {
+                Object.keys(hourlyData[0]).forEach(key => {
+                    if (key !== 'time' && key !== 'date') {
+                        const sample = hourlyData.find(row => row[key] !== undefined);
+                        if (sample && typeof sample[key] === 'number') {
+                            availableSensors.add(key);
+                        }
+                    }
+                });
+            }
+
+            // Skapa dataset för varje sensor
+            let colorIndex = 0;
+            availableSensors.forEach(sensor => {
+                const color = chartColors[colorIndex % chartColors.length];
+                datasets.push({
+                    label: sensorLabels[sensor] || sensor,
+                    data: hourlyData.map(row => row[sensor] !== undefined ? row[sensor] : null),
+                    borderColor: color,
+                    backgroundColor: color + '1A',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false
+                });
+                colorIndex++;
+            });
 
             // Ta bort gammalt diagram om det finns
             if (tempChart) {

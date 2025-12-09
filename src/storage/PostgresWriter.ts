@@ -10,9 +10,9 @@ export class PostgresWriter {
     this.pool = new Pool({
       host: process.env.POSTGRES_HOST || 'postgres',
       port: parseInt(process.env.POSTGRES_PORT || '5432'),
-      database: process.env.POSTGRES_DB || 'parkgatan',
-      user: process.env.POSTGRES_USER || 'parkgatan',
-      password: process.env.POSTGRES_PASSWORD || 'parkgatan2024secure',
+      database: process.env.POSTGRES_DB || 'KUNDNAMN',
+      user: process.env.POSTGRES_USER || 'KUNDNAMN',
+      password: process.env.POSTGRES_PASSWORD || 'KUNDNAMN2024secure',
     });
 
     logger.info('PostgreSQL connection pool initialized');

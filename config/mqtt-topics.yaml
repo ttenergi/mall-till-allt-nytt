@@ -1,67 +1,67 @@
-# MQTT Topic Structure for PARKGATAN Platform
+# MQTT Topic Structure for KUNDNAMN_UPPER Platform
 # HiveMQ Cloud integration for Shelly devices
 
 # Topic naming convention:
-# parkgatan/{location}/{device_type}/{device_id}/{component}/{action}
+# KUNDNAMN/{location}/{device_type}/{device_id}/{component}/{action}
 
 topics:
   # Status topics (devices publish here)
   status:
-    heat_pumps: "parkgatan/trestadcenter/heatpump/+/status"
-    electrical: "parkgatan/trestadcenter/electrical/+/status"
-    relay_controllers: "parkgatan/trestadcenter/relay/+/status"
+    heat_pumps: "KUNDNAMN/trestadcenter/heatpump/+/status"
+    electrical: "KUNDNAMN/trestadcenter/electrical/+/status"
+    relay_controllers: "KUNDNAMN/trestadcenter/relay/+/status"
 
     # Specific devices
-    vp1_power: "parkgatan/trestadcenter/heatpump/vp1/power/status"
-    vp1_temp: "parkgatan/trestadcenter/heatpump/vp1/temp/status"
-    vp2_power: "parkgatan/trestadcenter/heatpump/vp2/power/status"
-    vp2_temp: "parkgatan/trestadcenter/heatpump/vp2/temp/status"
-    huvudcentral: "parkgatan/trestadcenter/electrical/huvudcentral/status"
-    pm4_vvc: "parkgatan/trestadcenter/relay/pm4_vvc/status"
+    vp1_power: "KUNDNAMN/trestadcenter/heatpump/vp1/power/status"
+    vp1_temp: "KUNDNAMN/trestadcenter/heatpump/vp1/temp/status"
+    vp2_power: "KUNDNAMN/trestadcenter/heatpump/vp2/power/status"
+    vp2_temp: "KUNDNAMN/trestadcenter/heatpump/vp2/temp/status"
+    huvudcentral: "KUNDNAMN/trestadcenter/electrical/huvudcentral/status"
+    pm4_vvc: "KUNDNAMN/trestadcenter/relay/pm4_vvc/status"
 
     # Kylsystem temperaturgivare
-    returkyl: "parkgatan/trestadcenter/cooling/shelly1pmg3-dcda0cb1157c/temperature/100/status"
-    stigare_kyl: "parkgatan/trestadcenter/cooling/shelly1pmg3-dcda0cb1157c/temperature/101/status"
+    returkyl: "KUNDNAMN/trestadcenter/cooling/shelly1pmg3-dcda0cb1157c/temperature/100/status"
+    stigare_kyl: "KUNDNAMN/trestadcenter/cooling/shelly1pmg3-dcda0cb1157c/temperature/101/status"
 
     # VP Styrning Pro 4PM
-    vp_styrning_status: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/status"
-    vp_relay_ch0: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/0/status"
-    vp_relay_ch1: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/1/status"
-    vp_relay_ch2: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/2/status"
-    vp_relay_ch3: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/3/status"
+    vp_styrning_status: "KUNDNAMN/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/status"
+    vp_relay_ch0: "KUNDNAMN/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/0/status"
+    vp_relay_ch1: "KUNDNAMN/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/1/status"
+    vp_relay_ch2: "KUNDNAMN/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/2/status"
+    vp_relay_ch3: "KUNDNAMN/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/3/status"
 
   # Command topics (platform publishes here)
   commands:
-    relay_control: "parkgatan/trestadcenter/relay/+/command"
+    relay_control: "KUNDNAMN/trestadcenter/relay/+/command"
 
     # Specific commands
-    pm4_vvc_ch0: "parkgatan/trestadcenter/relay/pm4_vvc/channel/0/set"
-    pm4_vvc_ch1: "parkgatan/trestadcenter/relay/pm4_vvc/channel/1/set"
-    pm4_vvc_ch2: "parkgatan/trestadcenter/relay/pm4_vvc/channel/2/set"
-    pm4_vvc_ch3: "parkgatan/trestadcenter/relay/pm4_vvc/channel/3/set"
+    pm4_vvc_ch0: "KUNDNAMN/trestadcenter/relay/pm4_vvc/channel/0/set"
+    pm4_vvc_ch1: "KUNDNAMN/trestadcenter/relay/pm4_vvc/channel/1/set"
+    pm4_vvc_ch2: "KUNDNAMN/trestadcenter/relay/pm4_vvc/channel/2/set"
+    pm4_vvc_ch3: "KUNDNAMN/trestadcenter/relay/pm4_vvc/channel/3/set"
 
     # VP Styrning kommandon
-    vp_relay_ch0_cmd: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/0/set"
-    vp_relay_ch1_cmd: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/1/set"
-    vp_relay_ch2_cmd: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/2/set"
-    vp_relay_ch3_cmd: "parkgatan/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/3/set"
+    vp_relay_ch0_cmd: "KUNDNAMN/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/0/set"
+    vp_relay_ch1_cmd: "KUNDNAMN/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/1/set"
+    vp_relay_ch2_cmd: "KUNDNAMN/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/2/set"
+    vp_relay_ch3_cmd: "KUNDNAMN/trestadcenter/relay/pro4pm-a0dd6c9f9cb8/channel/3/set"
 
   # Alarm topics
   alarms:
-    critical: "parkgatan/trestadcenter/alarm/critical"
-    high: "parkgatan/trestadcenter/alarm/high"
-    medium: "parkgatan/trestadcenter/alarm/medium"
+    critical: "KUNDNAMN/trestadcenter/alarm/critical"
+    high: "KUNDNAMN/trestadcenter/alarm/high"
+    medium: "KUNDNAMN/trestadcenter/alarm/medium"
 
     # Device-specific alarms
-    vp1_alarms: "parkgatan/trestadcenter/heatpump/vp1/alarm"
-    vp2_alarms: "parkgatan/trestadcenter/heatpump/vp2/alarm"
-    vp3_alarms: "parkgatan/trestadcenter/heatpump/vp3/alarm"
+    vp1_alarms: "KUNDNAMN/trestadcenter/heatpump/vp1/alarm"
+    vp2_alarms: "KUNDNAMN/trestadcenter/heatpump/vp2/alarm"
+    vp3_alarms: "KUNDNAMN/trestadcenter/heatpump/vp3/alarm"
 
   # System topics
   system:
-    health: "parkgatan/system/health"
-    collector_status: "parkgatan/system/collector/status"
-    influx_status: "parkgatan/system/influxdb/status"
+    health: "KUNDNAMN/system/health"
+    collector_status: "KUNDNAMN/system/collector/status"
+    influx_status: "KUNDNAMN/system/influxdb/status"
 
 # Shelly native MQTT topics (when using local MQTT)
 shelly_topics:
@@ -85,8 +85,8 @@ shelly_topics:
 # HiveMQ Cloud configuration
 hivemq:
   broker_url: "mqtt://your-cluster.hivemq.cloud:8883"
-  username: "parkgatan_collector"
-  client_id: "parkgatan-trestadcenter-001"
+  username: "KUNDNAMN_collector"
+  client_id: "KUNDNAMN-trestadcenter-001"
   qos: 1
   retain: false
   clean_session: true
@@ -119,8 +119,8 @@ message_formats:
 
 # Retained messages (for last-known state)
 retained_topics:
-  - "parkgatan/trestadcenter/+/+/status"
-  - "parkgatan/system/health"
+  - "KUNDNAMN/trestadcenter/+/+/status"
+  - "KUNDNAMN/system/health"
 
 # Quality of Service levels
 qos_levels:

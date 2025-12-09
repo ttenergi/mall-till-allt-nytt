@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PARKGATAN - Temperaturhistorik</title>
+    <title>KUNDNAMN_UPPER - Temperaturhistorik</title>
     <script src="chart.min.js"></script>
     <style>
         * {
@@ -17,6 +17,52 @@
             background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
             min-height: 100vh;
             padding: 20px;
+            padding-top: 70px;
+        }
+
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 26, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+        .top-nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(96, 165, 250, 0.4);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #10b981, #059669);
         }
 
         .container {
@@ -259,6 +305,17 @@
     </style>
 </head>
 <body>
+    <nav class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-link">🏠 Dashboard</a>
+            <a href="varningar.html" class="nav-link">⚠️ Varningar</a>
+            <a href="historik.html" class="nav-link active">📈 Historik</a>
+            <a href="data.html" class="nav-link">📋 All Data</a>
+            <a href="https://influx-KUNDNAMN.ttiot.se" target="_blank" class="nav-link">📊 InfluxDB</a>
+            <a href="admin.html" class="nav-link">⚙️ Admin</a>
+        </div>
+    </nav>
+
     <div class="container">
         <div class="header">
             <h1>📈 Temperaturhistorik</h1>
@@ -336,38 +393,31 @@
 
     <script>
         // Kolla om användaren är inloggad
-        if (sessionStorage.getItem('parkgatan_authenticated') !== 'true') {
+        if (sessionStorage.getItem('KUNDNAMN_authenticated') !== 'true') {
             window.location.href = '/login.html';
         }
 
         let currentData = [];
         let tempChart = null;
 
+        // Sensornamn - generiska, fylls i dynamiskt baserat på devices.yaml
         const sensorNames = {
-            'Svalkyla_temperatur': 'Svalkyla',
-            'Sval_BLU_temperatur': 'Sval BLU',
-            'VP_framledning': 'VP Framledning',
-            'VP_retur': 'VP Retur',
-            'VP_varmvatten': 'VP Varmvatten',
-            'Spott_temp_100': 'Spott Temp 100',
-            'Spott_temp_101': 'Spott Temp 101',
-            'Spott_temp_102': 'Spott Temp 102',
-            'Spott_temp_103': 'Spott Temp 103',
-            'Spott_temp_104': 'Spott Temp 104'
+            'temperature': 'Temperatur',
+            'humidity': 'Luftfuktighet',
+            'power': 'Effekt',
+            'energy': 'Energi',
+            'ext_temp_0': 'Extern Temp 1',
+            'ext_temp_1': 'Extern Temp 2',
+            'ext_temp_2': 'Extern Temp 3',
+            'temp_100': 'Temp 100',
+            'temp_101': 'Temp 101',
+            'temp_102': 'Temp 102',
+            'temp_103': 'Temp 103'
         };
 
-        const sensorColors = {
-            'Svalkyla_temperatur': '#3b82f6',
-            'Sval_BLU_temperatur': '#06b6d4',
-            'VP_framledning': '#ef4444',
-            'VP_retur': '#f97316',
-            'VP_varmvatten': '#eab308',
-            'Spott_temp_100': '#22c55e',
-            'Spott_temp_101': '#10b981',
-            'Spott_temp_102': '#14b8a6',
-            'Spott_temp_103': '#8b5cf6',
-            'Spott_temp_104': '#a855f7'
-        };
+        // Färger för grafer - genereras dynamiskt
+        const defaultColors = ['#3b82f6', '#06b6d4', '#ef4444', '#f97316', '#eab308', '#22c55e', '#10b981', '#14b8a6', '#8b5cf6', '#a855f7'];
+        const sensorColors = {};
 
         async function fetchData() {
             const days = document.getElementById('days-select').value;
@@ -511,14 +561,17 @@
 
             // Skapa datasets
             const datasets = [];
+            let colorIndex = 0;
             for (const [sensor, hourData] of Object.entries(sensorData)) {
                 const values = sortedHours.map(h => hourData[h] || null);
+                const color = sensorColors[sensor] || defaultColors[colorIndex % defaultColors.length];
+                colorIndex++;
 
                 datasets.push({
                     label: sensorNames[sensor] || sensor,
                     data: values,
-                    borderColor: sensorColors[sensor] || '#666',
-                    backgroundColor: (sensorColors[sensor] || '#666') + '20',
+                    borderColor: color,
+                    backgroundColor: color + '20',
                     borderWidth: 2,
                     tension: 0.3,
                     fill: false,
@@ -626,7 +679,7 @@
             const url = URL.createObjectURL(blob);
 
             link.setAttribute('href', url);
-            link.setAttribute('download', `parkgatan_temperatur_${new Date().toISOString().split('T')[0]}.csv`);
+            link.setAttribute('download', `KUNDNAMN_temperatur_${new Date().toISOString().split('T')[0]}.csv`);
             link.style.visibility = 'hidden';
 
             document.body.appendChild(link);

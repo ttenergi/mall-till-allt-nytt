@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Parkgatan IoT - Inloggning</title>
+    <title>KUNDNAMN_TITLE IoT - Inloggning</title>
     <style>
         * {
             margin: 0;
@@ -183,7 +183,7 @@
 <body>
     <div class="login-container">
         <div class="logo">
-            <h1>🏭 PARKGATAN</h1>
+            <h1>🏭 KUNDNAMN_UPPER</h1>
             <p>IoT Övervakningssystem</p>
         </div>
 
@@ -231,14 +231,14 @@
         </div>
 
         <div class="footer">
-            <p>Parkgatan IoT System v1.1.0</p>
-            <p>© 2025 Parkgatan</p>
+            <p>KUNDNAMN_TITLE IoT System v1.1.0</p>
+            <p>© 2025 KUNDNAMN_TITLE</p>
         </div>
     </div>
 
     <script>
         // Kolla om redan inloggad
-        if (sessionStorage.getItem('parkgatan_authenticated') === 'true') {
+        if (sessionStorage.getItem('KUNDNAMN_authenticated') === 'true') {
             window.location.href = '/';
         }
 
@@ -281,10 +281,10 @@
 
                 if (data.success) {
                     // Spara autentisering i sessionStorage
-                    sessionStorage.setItem('parkgatan_authenticated', 'true');
-                    sessionStorage.setItem('parkgatan_token', data.token);
-                    sessionStorage.setItem('parkgatan_user', data.user);
-                    sessionStorage.setItem('parkgatan_login_time', new Date().toISOString());
+                    sessionStorage.setItem('KUNDNAMN_authenticated', 'true');
+                    sessionStorage.setItem('KUNDNAMN_token', data.token);
+                    sessionStorage.setItem('KUNDNAMN_user', data.user);
+                    sessionStorage.setItem('KUNDNAMN_login_time', new Date().toISOString());
 
                     // Redirect till dashboard
                     window.location.href = '/';

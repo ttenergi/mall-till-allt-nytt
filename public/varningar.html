@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PARKGATAN - Varningar</title>
+    <title>KUNDNAMN_UPPER - Varningar</title>
     <style>
         * {
             margin: 0;
@@ -16,6 +16,52 @@
             background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
             min-height: 100vh;
             padding: 20px;
+            padding-top: 70px;
+        }
+
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 26, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+        .top-nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(96, 165, 250, 0.4);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #10b981, #059669);
         }
 
         .container {
@@ -31,6 +77,11 @@
             margin-bottom: 20px;
             box-shadow: 0 8px 25px rgba(0,0,0,0.3);
             border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         .header h1 {
@@ -38,19 +89,22 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-size: 32px;
-            margin-bottom: 10px;
         }
 
-        .back-link {
-            display: inline-block;
-            margin-top: 10px;
-            color: #60a5fa;
-            text-decoration: none;
+        .header-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
             font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
         }
 
-        .back-link:hover {
-            text-decoration: underline;
+        .header-btn:hover {
+            transform: translateY(-2px);
         }
 
         .card {
@@ -93,7 +147,7 @@
 
         .warnings-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
             gap: 20px;
         }
 
@@ -109,6 +163,10 @@
             border-color: #ef4444;
             background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.05) 100%);
             box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .warning-box.disabled {
+            opacity: 0.5;
         }
 
         .warning-box .warning-header {
@@ -136,8 +194,9 @@
 
         .warning-box .warning-title {
             font-weight: 700;
-            font-size: 18px;
+            font-size: 16px;
             color: rgba(255,255,255,0.8);
+            flex: 1;
         }
 
         .warning-box.active .warning-title {
@@ -156,7 +215,7 @@
         }
 
         .warning-box .warning-value {
-            font-size: 24px;
+            font-size: 28px;
             font-weight: 700;
             color: #fff;
             margin-top: 10px;
@@ -186,6 +245,10 @@
             animation: pulse 1.5s infinite;
         }
 
+        .status-indicator.disabled {
+            background: #6b7280;
+        }
+
         @keyframes pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.5; }
@@ -212,6 +275,10 @@
             border-left: 5px solid #ef4444;
         }
 
+        .summary-box.no-alarms {
+            border-left: 5px solid #6b7280;
+        }
+
         .summary-icon {
             font-size: 40px;
         }
@@ -229,27 +296,237 @@
             color: #ef4444;
         }
 
+        .summary-box.no-alarms .summary-text h3 {
+            color: #6b7280;
+        }
+
         .summary-text p {
             color: rgba(255,255,255,0.6);
             font-size: 14px;
+        }
+
+        /* Larm-inställningar */
+        .alarm-settings {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+        }
+
+        .alarm-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .alarm-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #60a5fa;
+        }
+
+        .alarm-checkbox label {
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .alarm-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alarm-input-group label {
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .alarm-input-group input {
+            width: 70px;
+            padding: 6px 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .alarm-input-group input:focus {
+            outline: none;
+            border-color: #60a5fa;
+        }
+
+        .alarm-input-group input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        .save-btn {
+            padding: 6px 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .save-btn:hover {
+            background: #059669;
+        }
+
+        .save-btn:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: rgba(30, 30, 50, 0.98);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal h2 {
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        .modal-sensors {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .modal-sensor {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .modal-sensor input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #60a5fa;
+        }
+
+        .modal-sensor label {
+            color: rgba(255,255,255,0.8);
+            flex: 1;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal-btn.primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .success-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: none;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .success-toast.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
 
         @media (max-width: 768px) {
             .warnings-grid {
                 grid-template-columns: 1fr;
             }
+            .alarm-settings {
+                flex-direction: column;
+                align-items: flex-start;
+            }
         }
     </style>
 </head>
 <body>
+    <nav class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-link">🏠 Dashboard</a>
+            <a href="varningar.html" class="nav-link active">⚠️ Varningar</a>
+            <a href="historik.html" class="nav-link">📈 Historik</a>
+            <a href="data.html" class="nav-link">📋 All Data</a>
+            <a href="https://influx-KUNDNAMN.ttiot.se" target="_blank" class="nav-link">📊 InfluxDB</a>
+            <a href="admin.html" class="nav-link">⚙️ Admin</a>
+        </div>
+    </nav>
+
     <div class="container">
         <div class="header">
             <h1>⚠️ Varningar</h1>
-            <a href="index.html" class="back-link">← Tillbaka till Dashboard</a>
+            <button class="header-btn" onclick="openAddSensorModal()">+ Lägg till sensor</button>
         </div>
 
         <div id="loading" class="loading">
-            Laddar varningar...
+            Laddar sensorer och larm...
         </div>
 
         <div id="error" style="display: none;" class="error"></div>
@@ -263,112 +540,176 @@
         </div>
 
         <div id="warnings-card" style="display: none;" class="card">
-            <h2>Alla varningar</h2>
+            <h2>Övervakade sensorer</h2>
             <div class="warnings-grid" id="warnings-grid">
             </div>
             <div class="timestamp" id="warnings-timestamp"></div>
         </div>
     </div>
 
+    <!-- Modal för att lägga till sensorer -->
+    <div class="modal-overlay" id="addSensorModal">
+        <div class="modal">
+            <h2>Lägg till sensorer att övervaka</h2>
+            <p style="color: rgba(255,255,255,0.6); margin-bottom: 20px;">Välj vilka sensorer du vill övervaka:</p>
+            <div class="modal-sensors" id="modal-sensors">
+                Laddar sensorer...
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" onclick="closeModal()">Avbryt</button>
+                <button class="modal-btn primary" onclick="addSelectedSensors()">Lägg till</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-toast" id="successToast">Sparat!</div>
+
     <script>
         // Kolla om användaren är inloggad
-        if (sessionStorage.getItem('parkgatan_authenticated') !== 'true') {
+        if (sessionStorage.getItem('KUNDNAMN_authenticated') !== 'true') {
             window.location.href = '/login.html';
         }
 
-        // Definiera alla varningar som ska övervakas
-        // Lägg till varningar här enligt detta format:
-        // {
-        //     id: 'unikt_id',
-        //     name: 'Visningsnamn',
-        //     icon: '🔥',
-        //     sensor: 'SensorNamn',
-        //     condition: (temp) => temp > 25,  // villkor för när varning ska triggas
-        //     limit: 'Max 25°C',
-        //     getMessage: (temp) => `${temp.toFixed(1)}°C - Varningstext`
-        // }
-        const warningDefinitions = [
-        ];
+        let alarms = [];
+        let allSensors = [];
+        let sensorData = {};
 
-        async function fetchWarnings() {
+        // Hämta alla data
+        async function fetchAllData() {
             try {
-                // Hämta temperaturmedelvärden för att kolla varningar
-                const response = await fetch('/api/temperature-averages');
-                if (!response.ok) {
-                    throw new Error('Kunde inte hämta temperaturdata');
-                }
+                const [alarmsRes, sensorsRes, tempRes] = await Promise.all([
+                    fetch('/api/alarms'),
+                    fetch('/api/sensors'),
+                    fetch('/api/temperature-averages')
+                ]);
 
-                const data = await response.json();
-                const hourlyData = data.hourly || [];
+                const alarmsData = await alarmsRes.json();
+                const sensorsData = await sensorsRes.json();
+                const tempData = await tempRes.json();
+
+                alarms = alarmsData.alarms || [];
+                allSensors = sensorsData.sensors || [];
 
                 // Hitta senaste värden för varje sensor
-                const latestValues = {};
+                sensorData = {};
+                const hourlyData = tempData.hourly || [];
                 for (const row of hourlyData) {
-                    const existing = latestValues[row.sensor_name];
+                    const existing = sensorData[row.sensor_name];
                     if (!existing || new Date(row.hour) > new Date(existing.hour)) {
-                        latestValues[row.sensor_name] = row;
+                        sensorData[row.sensor_name] = row;
                     }
                 }
 
-                displayWarnings(latestValues);
+                displayWarnings();
                 document.getElementById('loading').style.display = 'none';
                 hideError();
             } catch (error) {
                 console.error('Error:', error);
-                showError('Kunde inte hämta varningar: ' + error.message);
+                showError('Kunde inte hämta data: ' + error.message);
                 document.getElementById('loading').style.display = 'none';
             }
         }
 
-        function displayWarnings(sensorData) {
+        function displayWarnings() {
             const grid = document.getElementById('warnings-grid');
             grid.innerHTML = '';
 
             let activeWarnings = 0;
             const activeWarningNames = [];
 
-            for (const warning of warningDefinitions) {
-                // Hitta matchande sensor
-                let sensorValue = null;
-                for (const [sensorName, data] of Object.entries(sensorData)) {
-                    if (sensorName.includes(warning.sensor) || sensorName === warning.sensor) {
-                        sensorValue = parseFloat(data.avg_temperature);
-                        break;
+            if (alarms.length === 0) {
+                // Visa meddelande om inga larm är konfigurerade
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: rgba(255,255,255,0.6);">
+                        <p style="font-size: 18px; margin-bottom: 15px;">Inga sensorer övervakas ännu</p>
+                        <p>Klicka på "Lägg till sensor" för att börja övervaka temperaturer.</p>
+                    </div>
+                `;
+                updateSummary(0, [], true);
+                document.getElementById('warnings-card').style.display = 'block';
+                return;
+            }
+
+            for (const alarm of alarms) {
+                const data = sensorData[alarm.sensor_name];
+                const currentTemp = data ? parseFloat(data.avg_temperature) : null;
+
+                let isActive = false;
+                let statusText = 'OK';
+
+                if (alarm.enabled && currentTemp !== null) {
+                    if (alarm.min_temp !== null && currentTemp < parseFloat(alarm.min_temp)) {
+                        isActive = true;
+                        statusText = `UNDER MIN (${alarm.min_temp}°C)`;
+                    }
+                    if (alarm.max_temp !== null && currentTemp > parseFloat(alarm.max_temp)) {
+                        isActive = true;
+                        statusText = `ÖVER MAX (${alarm.max_temp}°C)`;
                     }
                 }
 
-                const isActive = sensorValue !== null && warning.condition(sensorValue);
                 if (isActive) {
                     activeWarnings++;
-                    activeWarningNames.push(warning.name);
+                    activeWarningNames.push(alarm.display_name || alarm.sensor_name);
                 }
 
                 const box = document.createElement('div');
-                box.className = `warning-box ${isActive ? 'active' : ''}`;
+                box.className = `warning-box ${isActive ? 'active' : ''} ${!alarm.enabled ? 'disabled' : ''}`;
                 box.innerHTML = `
                     <div class="warning-header">
-                        <div class="warning-icon">${warning.icon}</div>
-                        <div class="warning-title">${warning.name}</div>
+                        <div class="warning-icon">${isActive ? '🔴' : '🌡️'}</div>
+                        <div class="warning-title">${alarm.display_name || alarm.sensor_name}</div>
                     </div>
                     <div class="warning-status">
-                        <span class="status-indicator ${isActive ? 'warning' : ''}"></span>
-                        ${isActive ? 'AKTIV' : 'OK'}
+                        <span class="status-indicator ${isActive ? 'warning' : ''} ${!alarm.enabled ? 'disabled' : ''}"></span>
+                        ${!alarm.enabled ? 'INAKTIV' : statusText}
                     </div>
                     <div class="warning-value">
-                        ${sensorValue !== null ? warning.getMessage(sensorValue) : 'Ingen data'}
+                        ${currentTemp !== null ? currentTemp.toFixed(1) + '°C' : 'Ingen data'}
                     </div>
-                    <div class="warning-limit">Gräns: ${warning.limit}</div>
+                    <div class="warning-limit">
+                        ${alarm.min_temp !== null ? `Min: ${alarm.min_temp}°C` : ''}
+                        ${alarm.min_temp !== null && alarm.max_temp !== null ? ' | ' : ''}
+                        ${alarm.max_temp !== null ? `Max: ${alarm.max_temp}°C` : ''}
+                        ${alarm.min_temp === null && alarm.max_temp === null ? 'Inga gränser satta' : ''}
+                    </div>
+                    <div class="alarm-settings">
+                        <div class="alarm-checkbox">
+                            <input type="checkbox" id="enabled-${alarm.id}" ${alarm.enabled ? 'checked' : ''} onchange="toggleAlarm(${alarm.id}, '${alarm.sensor_name}', this.checked)">
+                            <label for="enabled-${alarm.id}">Aktiv</label>
+                        </div>
+                        <div class="alarm-input-group">
+                            <label>Min:</label>
+                            <input type="number" step="0.1" id="min-${alarm.id}" value="${alarm.min_temp || ''}" placeholder="°C">
+                        </div>
+                        <div class="alarm-input-group">
+                            <label>Max:</label>
+                            <input type="number" step="0.1" id="max-${alarm.id}" value="${alarm.max_temp || ''}" placeholder="°C">
+                        </div>
+                        <button class="save-btn" onclick="saveAlarm(${alarm.id}, '${alarm.sensor_name}', '${alarm.display_name || alarm.sensor_name}')">Spara</button>
+                    </div>
                 `;
                 grid.appendChild(box);
             }
 
-            // Uppdatera sammanfattning
+            updateSummary(activeWarnings, activeWarningNames, false);
+            document.getElementById('warnings-card').style.display = 'block';
+            document.getElementById('warnings-timestamp').textContent =
+                'Senast uppdaterad: ' + new Date().toLocaleString('sv-SE');
+        }
+
+        function updateSummary(activeWarnings, activeWarningNames, noAlarms) {
             const summaryBox = document.getElementById('summary-box');
             const summaryIcon = document.getElementById('summary-icon');
             const summaryTitle = document.getElementById('summary-title');
             const summaryDescription = document.getElementById('summary-description');
 
-            if (activeWarnings === 0) {
+            if (noAlarms) {
+                summaryBox.className = 'summary-box no-alarms';
+                summaryIcon.textContent = 'ℹ️';
+                summaryTitle.textContent = 'Inga larm konfigurerade';
+                summaryDescription.textContent = 'Lägg till sensorer för att börja övervaka.';
+            } else if (activeWarnings === 0) {
                 summaryBox.className = 'summary-box all-ok';
                 summaryIcon.textContent = '✅';
                 summaryTitle.textContent = 'Inga larm aktiva';
@@ -381,9 +722,122 @@
             }
 
             summaryBox.style.display = 'flex';
-            document.getElementById('warnings-card').style.display = 'block';
-            document.getElementById('warnings-timestamp').textContent =
-                'Senast uppdaterad: ' + new Date().toLocaleString('sv-SE');
+        }
+
+        async function toggleAlarm(id, sensorName, enabled) {
+            const alarm = alarms.find(a => a.id === id);
+            if (!alarm) return;
+
+            try {
+                await fetch('/api/alarms', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sensor_name: sensorName,
+                        display_name: alarm.display_name,
+                        enabled: enabled,
+                        min_temp: alarm.min_temp,
+                        max_temp: alarm.max_temp
+                    })
+                });
+                showToast(enabled ? 'Larm aktiverat' : 'Larm inaktiverat');
+                fetchAllData();
+            } catch (error) {
+                console.error('Error toggling alarm:', error);
+            }
+        }
+
+        async function saveAlarm(id, sensorName, displayName) {
+            const minInput = document.getElementById(`min-${id}`);
+            const maxInput = document.getElementById(`max-${id}`);
+            const enabledInput = document.getElementById(`enabled-${id}`);
+
+            const minTemp = minInput.value ? parseFloat(minInput.value) : null;
+            const maxTemp = maxInput.value ? parseFloat(maxInput.value) : null;
+
+            try {
+                await fetch('/api/alarms', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sensor_name: sensorName,
+                        display_name: displayName,
+                        enabled: enabledInput.checked,
+                        min_temp: minTemp,
+                        max_temp: maxTemp
+                    })
+                });
+                showToast('Larm sparat!');
+                fetchAllData();
+            } catch (error) {
+                console.error('Error saving alarm:', error);
+                alert('Kunde inte spara larmet');
+            }
+        }
+
+        function openAddSensorModal() {
+            const modal = document.getElementById('addSensorModal');
+            const sensorsDiv = document.getElementById('modal-sensors');
+
+            // Hitta sensorer som inte redan har larm
+            const existingAlarmSensors = alarms.map(a => a.sensor_name);
+            const availableSensors = allSensors.filter(s => !existingAlarmSensors.includes(s));
+
+            if (availableSensors.length === 0) {
+                sensorsDiv.innerHTML = '<p style="color: rgba(255,255,255,0.6);">Alla tillgängliga sensorer övervakas redan.</p>';
+            } else {
+                sensorsDiv.innerHTML = availableSensors.map(sensor => `
+                    <div class="modal-sensor">
+                        <input type="checkbox" id="add-${sensor}" value="${sensor}">
+                        <label for="add-${sensor}">${sensor}</label>
+                    </div>
+                `).join('');
+            }
+
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('addSensorModal').classList.remove('show');
+        }
+
+        async function addSelectedSensors() {
+            const checkboxes = document.querySelectorAll('#modal-sensors input[type="checkbox"]:checked');
+            const selectedSensors = Array.from(checkboxes).map(cb => cb.value);
+
+            if (selectedSensors.length === 0) {
+                alert('Välj minst en sensor');
+                return;
+            }
+
+            try {
+                for (const sensor of selectedSensors) {
+                    await fetch('/api/alarms', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            sensor_name: sensor,
+                            display_name: sensor,
+                            enabled: true,
+                            min_temp: null,
+                            max_temp: null
+                        })
+                    });
+                }
+                closeModal();
+                showToast(`${selectedSensors.length} sensor${selectedSensors.length > 1 ? 'er' : ''} tillagd${selectedSensors.length > 1 ? 'a' : ''}`);
+                fetchAllData();
+            } catch (error) {
+                console.error('Error adding sensors:', error);
+                alert('Kunde inte lägga till sensorer');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('successToast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
         function showError(message) {
@@ -397,8 +851,13 @@
         }
 
         // Hämta data direkt och sen var 30:e sekund
-        fetchWarnings();
-        setInterval(fetchWarnings, 30000);
+        fetchAllData();
+        setInterval(fetchAllData, 30000);
+
+        // Stäng modal vid klick utanför
+        document.getElementById('addSensorModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
     </script>
 </body>
 </html>

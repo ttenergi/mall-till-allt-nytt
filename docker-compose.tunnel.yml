@@ -6,7 +6,7 @@ version: '3.8'
 services:
   cloudflared:
     image: cloudflare/cloudflared:latest
-    container_name: parkgatan-cloudflared
+    container_name: KUNDNAMN-cloudflared
     restart: unless-stopped
     command: tunnel run
     environment:
@@ -15,11 +15,11 @@ services:
       - /home/ttiot/.cloudflared:/home/nonroot/.cloudflared:ro
       - ./cloudflare-config.yml:/etc/cloudflared/config.yml:ro
     networks:
-      - parkgatan-network
+      - KUNDNAMN-network
     depends_on:
-      - parkgatan-web
-      - parkgatan-app
+      - KUNDNAMN-web
+      - KUNDNAMN-app
 
 networks:
-  parkgatan-network:
+  KUNDNAMN-network:
     external: true
